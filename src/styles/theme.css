@@ -10,25 +10,23 @@
   --font-app: var(--font-google-sans-code);
 }
 
-/* Light theme values */
 :root,
 [data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
+  --background: #fcfcfa;
+  --foreground: #1b1b1a;
+  --accent: #8a1c22;
   --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
+  --muted: #eceae6;
+  --muted-foreground: #5f5d59;
+  --border: #dedbd5;
 }
 
-/* Dark theme values */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  --background: #101215;
+  --foreground: #e9e7e2;
+  --accent: #c4525a;
+  --accent-foreground: #101215;
+  --muted: #1c2026;
+  --muted-foreground: #9a9791;
+  --border: #2a2f36;
 }
