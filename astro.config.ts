@@ -74,6 +74,7 @@ export default defineConfig({
       fallbacks: ["system-ui", "sans-serif"],
       weights: [300, 400, 500, 600, 700],
       styles: ["normal"],
+      subsets: ["latin", "latin-ext"],
     },
   ],
   env: {
