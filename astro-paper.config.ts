@@ -8,7 +8,7 @@ export default defineAstroPaperConfig({
     author: "Kağan Gündüz",
     profile: "https://kagangunduz.com/",
     ogImage: "default-og.jpg",
-    lang: "tr",
+    lang: "en",
     timezone: "Europe/Istanbul",
     dir: "ltr",
   },
