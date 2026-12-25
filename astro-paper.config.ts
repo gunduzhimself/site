@@ -2,14 +2,14 @@ import { defineAstroPaperConfig } from "./src/types/config";
 
 export default defineAstroPaperConfig({
   site: {
-    url: "https://astro-paper.pages.dev/",
-    title: "AstroPaper",
-    description: "A minimal, responsive and SEO-friendly Astro blog theme.",
-    author: "Sat Naing",
-    profile: "https://satna.ing",
+    url: "https://kagangunduz.com/",
+    title: "Kağan Gündüz",
+    description: "Şirket analizleri ve piyasa notları.",
+    author: "Kağan Gündüz",
+    profile: "https://kagangunduz.com/",
     ogImage: "default-og.jpg",
-    lang: "en",
-    timezone: "Asia/Bangkok",
+    lang: "tr",
+    timezone: "Europe/Istanbul",
     dir: "ltr",
   },
   posts: {
