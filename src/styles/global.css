@@ -173,3 +173,45 @@
     margin-right: 1.1rem;
   }
 }
+
+/* Post cards: the whole card is the tap target, with a pressed state on touch. */
+.post-card {
+  border-radius: 0.9rem;
+  padding: 0.9rem 1.05rem;
+  margin-inline: -1.05rem;
+  background-color: transparent;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 180ms ease-out,
+    transform 140ms ease-out;
+}
+
+.post-card__title {
+  transition: color 180ms ease-out;
+}
+
+@media (hover: hover) {
+  .post-card:hover {
+    background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  .post-card:hover .post-card__title {
+    color: color-mix(in srgb, var(--muted-foreground) 78%, var(--foreground));
+  }
+}
+
+.post-card:active {
+  transform: scale(0.985);
+  background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-card,
+  .post-card__title {
+    transition: none;
+  }
+
+  .post-card:active {
+    transform: none;
+  }
+}
