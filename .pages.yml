@@ -1,0 +1,50 @@
+media:
+  input: public
+  output: /
+
+content:
+  - name: posts
+    label: Yazılar
+    type: collection
+    path: src/content/posts
+    filename:
+      template: "{year}-{month}-{day}-{primary}.md"
+    view:
+      primary: title
+      fields: [title, pubDatetime, draft]
+      sort: [pubDatetime, desc]
+    fields:
+      - name: title
+        label: Başlık
+        type: string
+        required: true
+      - name: description
+        label: Özet
+        type: text
+        required: true
+      - name: pubDatetime
+        label: Yayın tarihi
+        type: date
+        required: true
+        options:
+          time: true
+          format: yyyy-MM-dd'T'HH:mm:ssXXX
+      - name: draft
+        label: Taslak olarak kaydet
+        type: boolean
+        default: false
+      - name: featured
+        label: Ana sayfada öne çıkar
+        type: boolean
+        default: false
+      - name: tags
+        label: Etiketler
+        type: string
+        list: true
+        default: [others]
+      - name: ogImage
+        label: Kapak görseli
+        type: image
+      - name: body
+        label: Metin
+        type: rich-text
