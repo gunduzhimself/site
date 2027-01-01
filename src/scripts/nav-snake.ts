@@ -419,7 +419,20 @@ function entrance(eng: Engine, geo: Geo) {
   eng.window = [0, 0];
   animateWindow(eng, base, [0, 0], dst, CFG.entranceMs, 0.52, () => {
     eng.window = dst;
+    settleOnActive(eng);
   });
+  window.setTimeout(() => {
+    if (eng.raf === 0 && eng.geo) settleOnActive(eng);
+  }, CFG.entranceMs + 260);
+}
+
+/** Force the ink to the active item, whatever happened during an animation. */
+function settleOnActive(eng: Engine) {
+  const active = activeItem();
+  if (!active) return;
+  const geo = geoFor(active, eng.layer);
+  if (geo.x1 - geo.x0 < 4) return;
+  renderRest(eng, geo);
 }
 
 function retract(eng: Engine) {
@@ -493,9 +506,9 @@ function sync(eng: Engine, firstPaint: boolean) {
 }
 
 function init() {
-  const root = document.documentElement;
-  const firstPaint = !root.hasAttribute("data-nav-snake");
-  root.setAttribute("data-nav-snake", "1");
+  const w = window as unknown as { __navSnakeBooted?: boolean };
+  const firstPaint = !w.__navSnakeBooted;
+  w.__navSnakeBooted = true;
   const layers = document.querySelectorAll("#nav-snake");
   layers.forEach((el, index) => {
     if (index > 0) el.remove();
