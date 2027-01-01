@@ -28,7 +28,18 @@
     }
 
     a {
-      @apply text-foreground hover:text-accent-hover wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+      @apply text-foreground wrap-break-word underline-offset-4 focus-visible:no-underline;
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+      transition:
+        color 180ms ease-out,
+        text-decoration-color 180ms ease-out;
+    }
+
+    a:hover {
+      color: color-mix(in srgb, var(--muted-foreground) 78%, var(--foreground));
+      text-decoration-color: color-mix(in srgb, var(--muted-foreground) 78%, var(--foreground));
     }
 
     ul {
