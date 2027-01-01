@@ -35,6 +35,51 @@
   text-decoration: none;
 }
 
+#menu-items > li.col-span-2 > a.active-nav {
+  text-decoration: none;
+}
+
+#menu-items > li.col-span-2 > a.active-nav::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.5rem;
+  bottom: -0.55rem;
+  height: 3px;
+  background-color: var(--muted-foreground);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 4'%3E%3Cpath d='M0 2 Q5 0 10 2 T20 2' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
+  mask-repeat: repeat-x;
+  mask-size: 20px 100%;
+  opacity: 0;
+  transform: translateX(var(--nav-indicator-start-x, -100vw)) scaleX(var(--nav-indicator-start-scale, 1));
+  transform-origin: left center;
+}
+
+#menu-items > li.col-span-2 > a.active-nav::after {
+  animation: nav-indicator-arrive 560ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes nav-indicator-arrive {
+  from {
+    opacity: 0.35;
+    transform: translateX(var(--nav-indicator-start-x, -100vw)) scaleX(var(--nav-indicator-start-scale, 1));
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu-items > li.col-span-2 > a.active-nav::after {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
 @keyframes page-content-fade-rise {
   from {
     opacity: 0;
@@ -73,60 +118,6 @@
 
 .motion-card {
   transition: transform 180ms ease-out, box-shadow 180ms ease-out;
-}
-
-/* Tags and inline links share the header's grey, never an accent colour. */
-.tag-link {
-  border-bottom: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
-  transition:
-    color 180ms ease-out,
-    border-color 180ms ease-out;
-}
-
-@media (hover: hover) {
-  .tag-link:hover {
-    color: color-mix(in srgb, var(--muted-foreground) 78%, var(--foreground));
-    border-bottom-color: color-mix(in srgb, var(--muted-foreground) 85%, var(--foreground));
-  }
-}
-
-/* Post cards: the whole card is the tap target, with a pressed state on touch. */
-.post-card {
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 140ms ease-out;
-}
-
-.post-card__title {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-size: 0% 1px;
-  background-position: 0 100%;
-  transition:
-    background-size 240ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    color 180ms ease-out;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .post-card:hover .post-card__title {
-    background-size: 100% 1px;
-    color: color-mix(in srgb, var(--muted-foreground) 78%, var(--foreground));
-  }
-}
-
-.post-card:active {
-  transform: scale(0.985);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .post-card,
-  .post-card__title {
-    transition: none;
-  }
-
-  .post-card:active {
-    transform: none;
-  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
