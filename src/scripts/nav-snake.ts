@@ -239,12 +239,48 @@ function restingCurve(geo: Geo): Curve {
   return straight({ x: geo.x0, y: geo.y }, { x: geo.x1, y: geo.y });
 }
 
+const INK_KEY = "navSnakeInk";
+
+function saveInk(geo: Geo | null) {
+  if (!geo) return;
+  try {
+    sessionStorage.setItem(
+      INK_KEY,
+      JSON.stringify({ key: geo.key, x0: geo.x0, x1: geo.x1, y: geo.y, at: Date.now() })
+    );
+  } catch {
+    /* private mode */
+  }
+}
+
+function readInk(): Geo | null {
+  try {
+    const raw = sessionStorage.getItem(INK_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { key: string; x0: number; x1: number; y: number; at: number };
+    if (typeof v.x1 !== "number" || Date.now() - v.at > 6000) return null;
+    return {
+      key: v.key,
+      x0: v.x0,
+      x1: v.x1,
+      y: v.y,
+      boxLeft: v.x0,
+      boxTop: v.y,
+      boxRight: v.x1,
+      boxBottom: v.y,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function renderRest(eng: Engine, geo: Geo) {
   const base = restingCurve(geo);
   eng.base = base;
   eng.window = [0, base.total];
   eng.geo = geo;
   drawWindow(eng.path, base, 0, base.total);
+  saveInk(geo);
 }
 
 const dbg = (entry: Record<string, unknown>) => {
@@ -277,6 +313,7 @@ function animateWindow(
       eng.window = to;
       drawWindow(eng.path, curve, to[0], to[1]);
       eng.raf = 0;
+      if (eng.geo) saveInk(eng.geo);
       done?.();
     }
   };
@@ -394,7 +431,9 @@ function sync(eng: Engine) {
   if (!document.getElementById("menu-items")) return;
   const active = activeItem();
   if (!active) {
-    if (eng.geo) retract(eng);
+    eng.path.setAttribute("d", "");
+    eng.geo = null;
+    eng.targetKey = null;
     return;
   }
   const geo = geoFor(active, eng.layer);
@@ -407,14 +446,32 @@ function sync(eng: Engine) {
     eng.targetKey = null;
     return;
   }
-  if (eng.targetKey === geo.key && eng.raf !== 0) return;
-  dbg({ k: "sync", key: geo.key, targetKey: eng.targetKey, raf: eng.raf, hasGeo: !!eng.geo });
+  dbg({ k: "sync", key: geo.key, raf: eng.raf, hasGeo: !!eng.geo });
   eng.targetKey = geo.key;
-  if (!eng.geo) {
-    entrance(eng, geo);
+
+  if (eng.geo) {
+    if (eng.geo.key !== geo.key) travelTo(eng, geo, CFG.travelMs);
+    else if (eng.raf === 0) renderRest(eng, geo);
     return;
   }
-  travelTo(eng, geo, CFG.travelMs);
+
+  // Fresh element for this page: pick the ink up where it was left and crawl on.
+  const previous = readInk();
+  if (previous) {
+    if (previous.key === geo.key) {
+      renderRest(eng, geo);
+      return;
+    }
+    eng.geo = previous;
+    const base = restingCurve(previous);
+    eng.base = base;
+    eng.window = [0, base.total];
+    drawWindow(eng.path, base, 0, base.total);
+    travelTo(eng, geo, CFG.travelMs);
+    return;
+  }
+
+  entrance(eng, geo);
 }
 
 function bindHover(eng: Engine) {
@@ -442,6 +499,10 @@ function bindHover(eng: Engine) {
 }
 
 function init() {
+  const layers = document.querySelectorAll("#nav-snake");
+  layers.forEach((el, index) => {
+    if (index > 0) el.remove();
+  });
   const layer = layerEl();
   const path = pathEl();
   if (!layer || !path) return;
