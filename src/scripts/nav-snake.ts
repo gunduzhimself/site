@@ -283,11 +283,6 @@ function renderRest(eng: Engine, geo: Geo) {
   saveInk(geo);
 }
 
-const dbg = (entry: Record<string, unknown>) => {
-  const w = window as unknown as { __snakeDbg?: Record<string, unknown>[] };
-  (w.__snakeDbg ||= []).push({ at: Math.round(performance.now()), ...entry });
-};
-
 function animateWindow(
   eng: Engine,
   curve: Curve,
@@ -297,7 +292,6 @@ function animateWindow(
   headLead: number,
   done?: () => void
 ) {
-  dbg({ k: "anim", from, to, total: curve.total, ms });
   cancelAnimationFrame(eng.raf);
   eng.base = curve;
   const t0 = performance.now();
@@ -356,7 +350,6 @@ function travelTo(eng: Engine, target: Geo, ms: number) {
   }
 
   const curve = polyline(smoothThrough(wps, 2));
-  dbg({ k: "travel", from: [from.x0, from.x1], target: [target.x0, target.x1], total: curve.total });
   const srcWindow: [number, number] = [0, Math.min(wFrom, curve.total)];
   const dstWindow: [number, number] = [Math.max(0, curve.total - wTo), curve.total];
   const startWindow = srcWindow;
@@ -456,7 +449,6 @@ function sync(eng: Engine) {
     eng.targetKey = null;
     return;
   }
-  dbg({ k: "sync", key: geo.key, raf: eng.raf, hasGeo: !!eng.geo });
   eng.targetKey = geo.key;
 
   if (eng.geo) {
