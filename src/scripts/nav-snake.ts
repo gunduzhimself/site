@@ -380,8 +380,8 @@ function entrance(eng: Engine, geo: Geo) {
   const roomLeft = geo.boxLeft;
   const roomRight = layerRect.width - geo.boxRight;
   const useLeft = roomLeft >= roomRight;
-  const corridor = useLeft ? geo.boxLeft - 11 : geo.boxRight + 11;
-  const sway = 7;
+  const corridor = useLeft ? geo.boxLeft - 20 : geo.boxRight + 20;
+  const sway = 5;
   const yStart = Math.max(-10, geo.boxTop - 66);
   const yEnd = geo.y - 6;
 
@@ -398,7 +398,17 @@ function entrance(eng: Engine, geo: Geo) {
   wps.push(entry);
   wps.push(useLeft ? { x: geo.x1, y: geo.y } : { x: geo.x0, y: geo.y });
 
-  const base = polyline(smoothThrough(wps, 2));
+  const raw = smoothThrough(wps, 2);
+  const box = { l: geo.boxLeft - 7, r: geo.boxRight + 7, t: geo.boxTop - 5, b: geo.boxBottom + 5 };
+  const cleared = raw.map(pt => {
+    const insideX = pt.x > box.l && pt.x < box.r;
+    const insideY = pt.y > box.t && pt.y < box.b;
+    if (insideX && insideY) {
+      return { x: useLeft ? box.l : box.r, y: pt.y };
+    }
+    return pt;
+  });
+  const base = polyline(cleared);
   const dst: [number, number] = [Math.max(0, base.total - rest.total), base.total];
 
   eng.geo = geo;
