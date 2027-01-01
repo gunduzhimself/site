@@ -151,6 +151,9 @@
 }
 
 .post-card__title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
   transition: color 180ms ease-out;
 }
 
