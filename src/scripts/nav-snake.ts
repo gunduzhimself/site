@@ -439,7 +439,7 @@ function retract(eng: Engine) {
   });
 }
 
-function sync(eng: Engine) {
+function sync(eng: Engine, firstPaint: boolean) {
   // Mid-swap the nav is briefly absent; keep the ink instead of clearing it.
   if (!document.getElementById("menu-items")) return;
   const active = activeItem();
@@ -467,7 +467,13 @@ function sync(eng: Engine) {
     return;
   }
 
-  // Fresh element for this page: pick the ink up where it was left and crawl on.
+  // A real page load always gets the entrance; only an in-page navigation travels.
+  if (firstPaint) {
+    entrance(eng, geo);
+    return;
+  }
+
+  // Fresh element after an in-page navigation: pick the ink up where it was left.
   const previous = readInk();
   if (previous) {
     if (previous.key === geo.key) {
@@ -487,6 +493,9 @@ function sync(eng: Engine) {
 }
 
 function init() {
+  const root = document.documentElement;
+  const firstPaint = !root.hasAttribute("data-nav-snake");
+  root.setAttribute("data-nav-snake", "1");
   const layers = document.querySelectorAll("#nav-snake");
   layers.forEach((el, index) => {
     if (index > 0) el.remove();
@@ -517,7 +526,7 @@ function init() {
         if (eng.raf === 0) renderRest(eng, geo);
         return;
       }
-      sync(eng);
+      sync(eng, false);
     };
     if (ul && "ResizeObserver" in window) {
       let raf = 0;
@@ -532,7 +541,7 @@ function init() {
     window.addEventListener("resize", reposition);
   }
 
-  sync(eng);
+  sync(eng, firstPaint);
 }
 
 document.addEventListener("astro:page-load", init);
