@@ -18,7 +18,7 @@ const { title, description, ...props } = data;
     href={getPostUrl(id, filePath, Astro.currentLocale)}
     class="post-card focus-outline group block"
   >
-    <Heading transition:name={toTransitionName(id)} class="post-card__title">
+    <Heading transition:name={toTransitionName(id)} transition:animate="fade" class="post-card__title">
       {title}
     </Heading>
     <Datetime {...props} />
