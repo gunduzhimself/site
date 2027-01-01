@@ -186,7 +186,7 @@ const isActive = (path: string) => {
         menuItems.classList.toggle("hidden");
         menuItems.classList.toggle("grid");
       } else if (openMenu) {
-        const startHeight = menuItems.offsetHeight;
+        const startHeight = (menuItems as HTMLElement).offsetHeight;
         const closeAnimation = menuItems.animate(
           [
             { height: `${startHeight}px`, opacity: 1, overflow: "hidden" },
@@ -204,7 +204,7 @@ const isActive = (path: string) => {
       } else {
         menuItems.classList.remove("hidden");
         menuItems.classList.add("grid");
-        const endHeight = menuItems.scrollHeight;
+        const endHeight = (menuItems as HTMLElement).scrollHeight;
         menuItems.animate(
           [
             { height: "0px", opacity: 0, overflow: "hidden" },
