@@ -12,7 +12,7 @@ const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 const { title, description, ...props } = data;
 ---
 
-<li class="motion-card">
+<li>
   <a
     href={getPostUrl(id, filePath, Astro.currentLocale)}
     class="post-card focus-outline group block"
