@@ -71,12 +71,13 @@
 }
 
 .motion-card {
-  transition: transform 180ms ease-out;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .motion-card:hover {
-    transform: translateY(-1px);
+    transform: translateY(-3px);
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--foreground) 8%, transparent);
   }
 }
 
