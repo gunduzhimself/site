@@ -59,15 +59,15 @@ const isActive = (path: string) => {
     >
       <button
         id="menu-btn"
-        class="focus-outline self-end p-2 sm:hidden"
+        class="focus-outline menu-btn relative self-end p-2 sm:hidden"
         aria-label={t.a11y.openMenu}
         aria-expanded="false"
         aria-controls="menu-items"
         data-label-open={t.a11y.openMenu}
         data-label-close={t.a11y.closeMenu}
       >
-        <IconX id="close-icon" class="hidden" />
         <IconMenuDeep id="menu-icon" />
+        <IconX id="close-icon" />
       </button>
       <ul
         id="menu-items"
@@ -224,8 +224,7 @@ const isActive = (path: string) => {
         });
       }
 
-      menuIcon.classList.toggle("hidden");
-      closeIcon.classList.toggle("hidden");
+      menuBtn.classList.toggle("menu-open", !openMenu);
     });
   }
 
@@ -264,3 +263,35 @@ const isActive = (path: string) => {
   handleSkipToContent();
   document.addEventListener("astro:after-swap", handleSkipToContent);
 </script>
+
+<style is:global>
+  .menu-btn svg {
+    transition:
+      opacity 220ms ease-out,
+      transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .menu-btn #close-icon {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+
+  .menu-btn.menu-open #menu-icon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+
+  .menu-btn.menu-open #close-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-btn svg {
+      transition: none;
+    }
+  }
+</style>
