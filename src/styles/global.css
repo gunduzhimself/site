@@ -75,6 +75,21 @@
   transition: transform 180ms ease-out, box-shadow 180ms ease-out;
 }
 
+/* Tags and inline links share the header's grey, never an accent colour. */
+.tag-link {
+  border-bottom: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+  transition:
+    color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+@media (hover: hover) {
+  .tag-link:hover {
+    color: color-mix(in srgb, var(--muted-foreground) 78%, var(--foreground));
+    border-bottom-color: color-mix(in srgb, var(--muted-foreground) 85%, var(--foreground));
+  }
+}
+
 /* Post cards: the whole card is the tap target, with a pressed state on touch. */
 .post-card {
   border-radius: 0.9rem;
