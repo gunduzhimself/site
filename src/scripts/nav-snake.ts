@@ -476,30 +476,6 @@ function sync(eng: Engine) {
   entrance(eng, geo);
 }
 
-function bindHover(eng: Engine) {
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  navItems().forEach(el => {
-    el.addEventListener("mouseenter", () => {
-      window.clearTimeout(eng.hoverTimer);
-      const geo = geoFor(el, eng.layer);
-      if (eng.geo && eng.geo.key === geo.key) return;
-      eng.hoverTimer = window.setTimeout(() => {
-        eng.targetKey = geo.key;
-        travelTo(eng, geo, CFG.travelMs);
-      }, CFG.hoverDelayMs);
-    });
-  });
-  document.getElementById("menu-items")?.addEventListener("mouseleave", () => {
-    window.clearTimeout(eng.hoverTimer);
-    const active = activeItem();
-    if (!active) return;
-    const geo = geoFor(active, eng.layer);
-    if (eng.geo && eng.geo.key === geo.key) return;
-    eng.targetKey = geo.key;
-    travelTo(eng, geo, CFG.returnMs);
-  });
-}
-
 function init() {
   const layers = document.querySelectorAll("#nav-snake");
   layers.forEach((el, index) => {
@@ -514,7 +490,6 @@ function init() {
   const flagged = layer as HTMLElement & { __snakeBound?: boolean };
   if (!flagged.__snakeBound) {
     flagged.__snakeBound = true;
-    bindHover(eng);
 
     const ul = document.getElementById("menu-items");
     const reposition = () => {
