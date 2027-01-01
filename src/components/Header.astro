@@ -182,8 +182,51 @@ const isActive = (path: string) => {
       menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
       menuBtn.setAttribute("aria-label", openMenu ? openLabel : closeLabel);
 
-      menuItems.classList.toggle("hidden");
-      menuItems.classList.toggle("grid");
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      const isMobileViewport = window.matchMedia(
+        "(max-width: 39.999rem)"
+      ).matches;
+      const menuWasHidden = menuItems.classList.contains("hidden");
+      const computedMenuStyle = window.getComputedStyle(menuItems);
+      const startOpacity = menuWasHidden ? "0" : computedMenuStyle.opacity;
+      const startTransform = menuWasHidden
+        ? "translateY(-8px)"
+        : computedMenuStyle.transform;
+
+      menuItems.getAnimations().forEach(animation => animation.cancel());
+
+      if (prefersReducedMotion || !isMobileViewport) {
+        menuItems.classList.toggle("hidden");
+        menuItems.classList.toggle("grid");
+      } else if (openMenu) {
+        const closeAnimation = menuItems.animate(
+          [
+            { opacity: startOpacity, transform: startTransform },
+            { opacity: 0, transform: "translateY(-8px)" },
+          ],
+          { duration: 150, easing: "ease-in", fill: "forwards" }
+        );
+
+        closeAnimation.onfinish = () => {
+          if (menuBtn.getAttribute("aria-expanded") !== "false") return;
+          menuItems.classList.remove("grid");
+          menuItems.classList.add("hidden");
+          closeAnimation.cancel();
+        };
+      } else {
+        menuItems.classList.remove("hidden");
+        menuItems.classList.add("grid");
+        menuItems.animate(
+          [
+            { opacity: startOpacity, transform: startTransform },
+            { opacity: 1, transform: "translateY(0px)" },
+          ],
+          { duration: 200, easing: "ease-out" }
+        );
+      }
+
       menuIcon.classList.toggle("hidden");
       closeIcon.classList.toggle("hidden");
     });
