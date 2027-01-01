@@ -1,5 +1,6 @@
 ---
 import dayjs from "dayjs";
+import "dayjs/locale/tr";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import config from "@/config";
@@ -33,7 +34,7 @@ const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
   resolveTimezone(postTimezone ?? config.site.timezone)
 );
 
-const date = datetime.format("D MMM, YYYY");
+const date = datetime.locale("tr").format("D MMM YYYY");
 ---
 
 <div
