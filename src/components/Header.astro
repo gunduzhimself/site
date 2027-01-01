@@ -194,8 +194,15 @@ const isActive = (path: string) => {
       const startTransform = menuWasHidden
         ? "translateY(-8px)"
         : computedMenuStyle.transform;
+      const menuItemElements = Array.from(menuItems.querySelectorAll("li"));
+      const itemStartOpacities = menuItemElements.map(item =>
+        menuWasHidden ? "0" : window.getComputedStyle(item).opacity
+      );
 
       menuItems.getAnimations().forEach(animation => animation.cancel());
+      menuItemElements.forEach(item =>
+        item.getAnimations().forEach(animation => animation.cancel())
+      );
 
       if (prefersReducedMotion || !isMobileViewport) {
         menuItems.classList.toggle("hidden");
@@ -206,7 +213,7 @@ const isActive = (path: string) => {
             { opacity: startOpacity, transform: startTransform },
             { opacity: 0, transform: "translateY(-8px)" },
           ],
-          { duration: 150, easing: "ease-in", fill: "forwards" }
+          { duration: 180, easing: "ease-in", fill: "forwards" }
         );
 
         closeAnimation.onfinish = () => {
@@ -223,8 +230,14 @@ const isActive = (path: string) => {
             { opacity: startOpacity, transform: startTransform },
             { opacity: 1, transform: "translateY(0px)" },
           ],
-          { duration: 200, easing: "ease-out" }
+          { duration: 400, easing: "ease-out" }
         );
+        menuItemElements.forEach((item, index) => {
+          item.animate(
+            [{ opacity: itemStartOpacities[index] }, { opacity: 1 }],
+            { duration: 180, delay: index * 40, easing: "ease-out" }
+          );
+        });
       }
 
       menuIcon.classList.toggle("hidden");
