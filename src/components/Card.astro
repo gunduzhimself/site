@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getPostUrl } from "@/utils/getPostPaths";
-import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
 
 type Props = {
@@ -18,7 +17,7 @@ const { title, description, ...props } = data;
     href={getPostUrl(id, filePath, Astro.currentLocale)}
     class="post-card focus-outline group block"
   >
-    <Heading transition:name={toTransitionName(id)} class="post-card__title">
+    <Heading class="post-card__title">
       {title}
     </Heading>
     <Datetime {...props} />
