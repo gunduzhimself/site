@@ -216,11 +216,11 @@ function geoFor(el: HTMLElement, layer: HTMLElement): Geo {
   if (iconRect && iconRect.width > 0 && iconRect.width <= 30) {
     left = iconRect.left;
     right = iconRect.right;
-    baseline = iconRect.bottom + 6;
+    baseline = iconRect.bottom + 4;
   } else {
     left = elRect.left + padStart;
     right = elRect.right - padEnd;
-    baseline = elRect.bottom + 8.5;
+    baseline = elRect.bottom + 5.5;
   }
 
   return {
@@ -247,6 +247,11 @@ function renderRest(eng: Engine, geo: Geo) {
   drawWindow(eng.path, base, 0, base.total);
 }
 
+const dbg = (entry: Record<string, unknown>) => {
+  const w = window as unknown as { __snakeDbg?: Record<string, unknown>[] };
+  (w.__snakeDbg ||= []).push({ at: Math.round(performance.now()), ...entry });
+};
+
 function animateWindow(
   eng: Engine,
   curve: Curve,
@@ -256,6 +261,7 @@ function animateWindow(
   headLead: number,
   done?: () => void
 ) {
+  dbg({ k: "anim", from, to, total: curve.total, ms });
   cancelAnimationFrame(eng.raf);
   eng.base = curve;
   const t0 = performance.now();
@@ -313,6 +319,7 @@ function travelTo(eng: Engine, target: Geo, ms: number) {
   }
 
   const curve = polyline(smoothThrough(wps, 2));
+  dbg({ k: "travel", from: [from.x0, from.x1], target: [target.x0, target.x1], total: curve.total });
   const srcWindow: [number, number] = [0, Math.min(wFrom, curve.total)];
   const dstWindow: [number, number] = [Math.max(0, curve.total - wTo), curve.total];
   const startWindow = srcWindow;
@@ -399,6 +406,7 @@ function sync(eng: Engine) {
     return;
   }
   if (eng.targetKey === geo.key && eng.raf !== 0) return;
+  dbg({ k: "sync", key: geo.key, targetKey: eng.targetKey, raf: eng.raf, hasGeo: !!eng.geo });
   eng.targetKey = geo.key;
   if (!eng.geo) {
     entrance(eng, geo);
