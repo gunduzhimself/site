@@ -530,7 +530,12 @@ function init() {
       if (!active) return;
       const geo = geoFor(active, eng.layer);
       if (geo.x1 - geo.x0 < 4) return;
-      if (eng.geo && eng.geo.key === geo.key) {
+      if (!eng.geo) {
+        // the mark was cleared while the nav was collapsed: place it, do not re-enter
+        renderRest(eng, geo);
+        return;
+      }
+      if (eng.geo.key === geo.key) {
         // same item, just re-measure (menu opened, viewport resized)
         if (eng.raf === 0) renderRest(eng, geo);
         return;
