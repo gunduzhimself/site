@@ -390,6 +390,8 @@ function retract(eng: Engine) {
 }
 
 function sync(eng: Engine) {
+  // Mid-swap the nav is briefly absent; keep the ink instead of clearing it.
+  if (!document.getElementById("menu-items")) return;
   const active = activeItem();
   if (!active) {
     if (eng.geo) retract(eng);
@@ -453,13 +455,16 @@ function init() {
 
     const ul = document.getElementById("menu-items");
     const reposition = () => {
-      if (!eng.geo) {
-        sync(eng);
-        return;
-      }
       const active = activeItem();
       if (!active) return;
-      renderRest(eng, geoFor(active, eng.layer));
+      const geo = geoFor(active, eng.layer);
+      if (geo.x1 - geo.x0 < 4) return;
+      if (eng.geo && eng.geo.key === geo.key) {
+        // same item, just re-measure (menu opened, viewport resized)
+        if (eng.raf === 0) renderRest(eng, geo);
+        return;
+      }
+      sync(eng);
     };
     if (ul && "ResizeObserver" in window) {
       let raf = 0;
