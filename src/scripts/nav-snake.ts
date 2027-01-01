@@ -218,9 +218,19 @@ function geoFor(el: HTMLElement, layer: HTMLElement): Geo {
     right = iconRect.right;
     baseline = iconRect.bottom + 4;
   } else {
-    left = elRect.left + padStart;
-    right = elRect.right - padEnd;
-    baseline = elRect.bottom + 5.5;
+    // Hug the word itself, not the padded box (matters in the mobile grid).
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const textRect = range.getBoundingClientRect();
+    if (textRect.width > 4) {
+      left = textRect.left - 2;
+      right = textRect.right + 2;
+      baseline = textRect.bottom + 6.5;
+    } else {
+      left = elRect.left + padStart;
+      right = elRect.right - padEnd;
+      baseline = elRect.bottom + 5.5;
+    }
   }
 
   return {
