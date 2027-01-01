@@ -100,7 +100,7 @@
 .post-card {
   position: relative;
   border-radius: 0.9rem;
-  padding: 0.9rem 1.05rem;
+  padding: 0.9rem 1.05rem 0.9rem 2.3rem;
   margin-inline: -1.05rem;
   background-color: transparent;
   -webkit-tap-highlight-color: transparent;
@@ -110,7 +110,7 @@
 .post-card::before {
   content: "\2192";
   position: absolute;
-  left: 0.1rem;
+  left: 1.05rem;
   top: 0.9rem;
   font-size: 1rem;
   line-height: 1.3;
