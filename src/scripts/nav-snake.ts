@@ -156,6 +156,7 @@ type Engine = {
   window: [number, number] | null;
   raf: number;
   hoverTimer: number;
+  targetKey: string | null;
 };
 
 const layerEl = () => document.getElementById("nav-snake") as HTMLElement | null;
@@ -172,6 +173,7 @@ const engineOf = (layer: HTMLElement): Engine => {
       window: null,
       raf: 0,
       hoverTimer: 0,
+      targetKey: null,
     };
   }
   anyLayer.__snake.path = pathEl() as SVGPathElement;
@@ -268,6 +270,7 @@ function animateWindow(
     } else {
       eng.window = to;
       drawWindow(eng.path, curve, to[0], to[1]);
+      eng.raf = 0;
       done?.();
     }
   };
@@ -372,6 +375,7 @@ function retract(eng: Engine) {
     eng.geo = null;
     return;
   }
+  eng.targetKey = null;
   animateWindow(eng, curve, current, [centre, centre], 420, 0.5, () => {
     eng.path.setAttribute("d", "");
     eng.geo = null;
@@ -385,6 +389,17 @@ function sync(eng: Engine) {
     return;
   }
   const geo = geoFor(active, eng.layer);
+  if (geo.x1 - geo.x0 < 4) {
+    // The nav is collapsed (mobile menu closed): nothing to sit under.
+    cancelAnimationFrame(eng.raf);
+    eng.raf = 0;
+    eng.path.setAttribute("d", "");
+    eng.geo = null;
+    eng.targetKey = null;
+    return;
+  }
+  if (eng.targetKey === geo.key && eng.raf !== 0) return;
+  eng.targetKey = geo.key;
   if (!eng.geo) {
     entrance(eng, geo);
     return;
@@ -399,7 +414,10 @@ function bindHover(eng: Engine) {
       window.clearTimeout(eng.hoverTimer);
       const geo = geoFor(el, eng.layer);
       if (eng.geo && eng.geo.key === geo.key) return;
-      eng.hoverTimer = window.setTimeout(() => travelTo(eng, geo, CFG.travelMs), CFG.hoverDelayMs);
+      eng.hoverTimer = window.setTimeout(() => {
+        eng.targetKey = geo.key;
+        travelTo(eng, geo, CFG.travelMs);
+      }, CFG.hoverDelayMs);
     });
   });
   document.getElementById("menu-items")?.addEventListener("mouseleave", () => {
@@ -408,6 +426,7 @@ function bindHover(eng: Engine) {
     if (!active) return;
     const geo = geoFor(active, eng.layer);
     if (eng.geo && eng.geo.key === geo.key) return;
+    eng.targetKey = geo.key;
     travelTo(eng, geo, CFG.returnMs);
   });
 }
@@ -426,8 +445,12 @@ function init() {
 
     const ul = document.getElementById("menu-items");
     const reposition = () => {
+      if (!eng.geo) {
+        sync(eng);
+        return;
+      }
       const active = activeItem();
-      if (!active || !eng.geo) return;
+      if (!active) return;
       renderRest(eng, geoFor(active, eng.layer));
     };
     if (ul && "ResizeObserver" in window) {
