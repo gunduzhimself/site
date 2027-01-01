@@ -2,12 +2,12 @@ import type { UIStrings } from "../types";
 
 export default {
   nav: {
-    home: "Home",
-    posts: "Posts",
-    tags: "Tags",
-    about: "About",
-    archives: "Archives",
-    search: "Search",
+    home: "Anasayfa",
+    posts: "Yazılar",
+    tags: "Etiketler",
+    about: "Hakkımda",
+    archives: "Arşiv",
+    search: "Arama",
   },
   post: {
     publishedAt: "Published at",
