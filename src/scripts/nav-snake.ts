@@ -24,13 +24,13 @@ type Geo = {
 type Curve = { points: Pt[]; cum: number[]; total: number };
 
 const CFG = {
-  amp: 2.3,
+  amp: 2.6,
   lambda: 17,
   amp2: 0.6,
   lambda2: 43,
   phase: 0.9,
   phase2: 2.2,
-  entranceMs: 1400,
+  entranceMs: 1500,
   travelMs: 760,
   returnMs: 1050,
   hoverDelayMs: 90,
@@ -312,7 +312,7 @@ function travelTo(eng: Engine, target: Geo, ms: number) {
   const curve = polyline(smoothThrough(wps, 2));
   const srcWindow: [number, number] = [0, Math.min(wFrom, curve.total)];
   const dstWindow: [number, number] = [Math.max(0, curve.total - wTo), curve.total];
-  const startWindow = eng.window ?? srcWindow;
+  const startWindow = srcWindow;
 
   eng.geo = target;
   animateWindow(eng, curve, startWindow, dstWindow, ms, 0.14, () => {
@@ -334,12 +334,12 @@ function entrance(eng: Engine, geo: Geo) {
   const roomRight = layerRect.width - geo.boxRight;
   const useLeft = roomLeft >= roomRight;
   const corridor = useLeft ? geo.boxLeft - 11 : geo.boxRight + 11;
-  const sway = 6;
-  const yStart = geo.boxTop - 66;
+  const sway = 7;
+  const yStart = Math.max(-10, geo.boxTop - 66);
   const yEnd = geo.y - 6;
 
   const wps: Pt[] = [];
-  const legs = 5;
+  const legs = 3;
   for (let i = 0; i < legs; i++) {
     wps.push({
       x: corridor + (i % 2 === 0 ? sway : -sway),
