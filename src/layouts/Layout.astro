@@ -887,6 +887,47 @@ const rssHref = getAssetPath("rss.xml");
             return [];
           }
         }
+        function tickTimes(el) {
+          var rows = el.querySelectorAll(".boot-trow > span:first-child");
+          if (!rows.length) return;
+          var fmt = new Intl.DateTimeFormat("tr-TR", {
+            timeZone: "Europe/Istanbul",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          });
+          function paint() {
+            if (!el.isConnected) {
+              window.clearInterval(id);
+              return;
+            }
+            var now = Date.now();
+            for (var i = 0; i < rows.length; i++) {
+              var t = now - (rows.length - 1 - i) * 3000;
+              rows[i].textContent = fmt.format(new Date(t));
+            }
+          }
+          paint();
+          var id = window.setInterval(paint, 1000);
+        }
+        // Make the candle reveal finish in exactly `ms` from now.
+        function fitClip(el, ms) {
+          clipAnims(el).forEach(function (a) {
+            try {
+              if (ms <= 0) {
+                a.effect.updateTiming({ fill: "both" });
+                a.currentTime = 100000;
+                a.pause();
+              } else {
+                a.effect.updateTiming({ duration: ms, fill: "both" });
+                a.currentTime = 0;
+                a.playbackRate = 1;
+                a.play();
+              }
+            } catch (e) {}
+          });
+        }
         function wipeOut(el, reduce) {
           el.classList.add("boot-out");
           window.setTimeout(
@@ -904,6 +945,7 @@ const rssHref = getAssetPath("rss.xml");
           el.dataset.bootStarted = "1";
           ctrl.tpl = el.cloneNode(true);
           ctrl.tpl.removeAttribute("data-boot-started");
+          tickTimes(el);
           root.classList.add("booting");
           var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           var startAt = performance.now();
@@ -974,6 +1016,8 @@ const rssHref = getAssetPath("rss.xml");
           ctrl.navAt = performance.now();
           root.classList.add("booting");
           document.body.appendChild(nb);
+          tickTimes(nb);
+          fitClip(nb, 1000);
         }
         function endNav() {
           if (!ctrl.navBoot) return;
@@ -985,9 +1029,11 @@ const rssHref = getAssetPath("rss.xml");
           if (fresh && fresh !== shown) {
             shown.remove();
             fresh.dataset.bootStarted = "1";
+            tickTimes(fresh);
             target = fresh;
           }
           var wait = reduce ? 0 : Math.max(0, 1000 - (performance.now() - ctrl.navAt));
+          if (!reduce) fitClip(target, wait);
           window.setTimeout(function () {
             wipeOut(target, reduce);
           }, wait);
