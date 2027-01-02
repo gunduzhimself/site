@@ -1286,11 +1286,11 @@ html:not(.booting) #boot {
   color: var(--muted-foreground);
 }
 
-.hero-strip__chg.hc-up {
+.hero-strip__val.hc-up {
   color: #3d8054;
 }
 
-.hero-strip__chg.hc-dn {
+.hero-strip__val.hc-dn {
   color: #a4443f;
 }
 

@@ -99,7 +99,10 @@ const lastUp = Number(lastBar.c) >= Number(lastBar.o);
           if (v && isFinite(price)) v.textContent = (fmt2 ? fmt2.format(price) : price.toFixed(2));
           if (v && isFinite(price)) {
             var prev = stripPrev[k];
-            if (prev !== undefined && price !== prev) v.className = "hero-strip__val " + (price > prev ? "hc-up" : "hc-dn");
+            var dir = null;
+            if (prev !== undefined && price !== prev) dir = price > prev;
+            else if (isFinite(chg) && chg !== 0) dir = chg > 0;
+            if (dir !== null) v.className = "hero-strip__val " + (dir ? "hc-up" : "hc-dn");
             stripPrev[k] = price;
           }
           el.classList.toggle("is-closed", !live);
