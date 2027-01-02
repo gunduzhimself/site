@@ -26,6 +26,9 @@ const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
 const heroChart = heroChartSvg(btcDays as any);
+const lastBar = (btcDays as any)[(btcDays as any).length - 1];
+const lastPrice = Math.round(Number(lastBar.c));
+const lastUp = Number(lastBar.c) >= Number(lastBar.o);
 ---
 
 <Layout>
@@ -56,94 +59,249 @@ const heroChart = heroChartSvg(btcDays as any);
           </div>
         )
       }
+      <div class="hero-ticker" aria-label="BTC canlı fiyat">
+        <span class="hero-ticker__sym">BTC</span>
+        <span class={"hero-ticker__px " + (lastUp ? "hc-up" : "hc-dn")} id="hero-ticker-px">{new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(lastPrice)} $</span>
+      </div>
     </section>
 
     <script is:inline>
       (function () {
-        if (window.__heroChartTimer) window.clearInterval(window.__heroChartTimer);
         var W = 600, H = 260, PADX = 4, PADY = 12;
-        function series(days) {
-          var hi = -Infinity, lo = Infinity, i;
-          for (i = 0; i < days.length; i++) { if (days[i][2] > hi) hi = days[i][2]; if (days[i][3] < lo) lo = days[i][3]; }
+        var BASE = 10000, MAX = 120000;
+        var rows = null;
+        var ws = null, wsTries = 0, wsTimer = null;
+        var pollTimer = null, pollDelay = BASE, pollOn = false;
+        var inflight = false, stopped = true;
+        var SNAP = "heroChartV1";
+        var saveTimer = null;
+        function save() {
+          try {
+            if (!rows) return;
+            var lb = rows[rows.length - 1];
+            localStorage.setItem(SNAP, JSON.stringify({ r: rows, p: lb[4], u: lb[4] >= lb[1], a: window.__heroChartAnim || 0 }));
+          } catch (e) {}
+        }
+        function queueSave() {
+          if (saveTimer) return;
+          saveTimer = window.setTimeout(function () { saveTimer = null; save(); }, 4000);
+        }
+        function restore() {
+          try {
+            var raw = localStorage.getItem(SNAP);
+            if (!raw) return false;
+            var d = JSON.parse(raw);
+            if (!d || !d.r || d.r.length < 60) return false;
+            rows = d.r;
+            paint(rows);
+            showPrice(d.p, d.u);
+            if (d.a) window.__heroChartAnim = d.a;
+            return true;
+          } catch (e) { return false; }
+        }
+        function setAnim() {
+          var svg = document.querySelector(".hero-chart-svg");
+          if (!svg) return;
+          if (!window.__heroChartAnim) window.__heroChartAnim = Date.now();
+          var el = (Date.now() - window.__heroChartAnim) % 600000;
+          if (el > 0) svg.style.animationDelay = (-el) + "ms";
+        }
+
+        function series(data) {
+          var hi = -Infinity, lo = Infinity, i, maxV = 1;
+          for (i = 0; i < data.length; i++) {
+            if (data[i][2] > hi) hi = data[i][2];
+            if (data[i][3] < lo) lo = data[i][3];
+            if (data[i][5] > maxV) maxV = data[i][5];
+          }
           var span = hi - lo || 1;
           function y(v) { return PADY + ((hi - v) / span) * (H - PADY * 2); }
-          var step = (W - PADX * 2) / days.length;
+          var step = (W - PADX * 2) / data.length;
           var bw = Math.max(1.6, step * 0.62);
-          var out = [];
-          var ma = [];
-          for (i = 0; i < days.length; i++) {
-            var d = days[i], cx = PADX + step * i + step / 2;
+          var out = [], ma = [], area = [], grid = [], vol = [];
+          for (i = 0; i <= 4; i++) {
+            var gy = PADY + ((H - PADY * 2) * i) / 4;
+            grid.push('<line class="hc-grid" x1="0" y1="' + gy.toFixed(1) + '" x2="' + W + '" y2="' + gy.toFixed(1) + '"/>');
+          }
+          for (i = 0; i < data.length; i++) {
+            var d = data[i], cx = PADX + step * i + step / 2;
             var up = d[4] >= d[1];
             var top = y(Math.max(d[1], d[4])), bot = y(Math.min(d[1], d[4]));
             out.push('<line class="' + (up ? "hc-up" : "hc-dn") + '" x1="' + cx.toFixed(1) + '" y1="' + y(d[2]).toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + y(d[3]).toFixed(1) + '"/>');
             out.push('<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.8, bot - top).toFixed(1) + '" class="' + (up ? "hc-up" : "hc-dn") + '"/>');
+            if (d[5] > 0) {
+              var vh = Math.max(0.6, (d[5] / maxV) * H * 0.16);
+              vol.push('<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (H - vh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + vh.toFixed(1) + '" class="hc-vol ' + (up ? "hc-up" : "hc-dn") + '"/>');
+            }
+            area.push(cx.toFixed(1) + "," + y(d[4]).toFixed(1));
             if (i >= 9) {
               var sum = 0;
-              for (var j = i - 9; j <= i; j++) sum += days[j][4];
+              for (var j = i - 9; j <= i; j++) sum += data[j][4];
               ma.push(cx.toFixed(1) + "," + y(sum / 10).toFixed(1));
             }
           }
-          return '<g class="hc-candles">' + out.join("") + '</g><polyline class="hc-ma" points="' + ma.join(" ") + '"/>';
+          var areaPath = '<path class="hc-area" d="M' + area[0] + ' L' + area.join(" L") + ' L' + (PADX + step * (data.length - 1) + step / 2).toFixed(1) + ',' + H + ' L' + (PADX + step / 2).toFixed(1) + ',' + H + ' Z"/>';
+          return '<g class="hc-gridlines">' + grid.join("") + '</g>' + areaPath + '<g class="hc-vols">' + vol.join("") + '</g><g class="hc-candles">' + out.join("") + '</g><polyline class="hc-ma" points="' + ma.join(" ") + '"/>';
         }
-        function paint(rows) {
+        function paint(data) {
           var svg = document.querySelector(".hero-chart-svg");
           if (!svg) return;
           var track = svg.querySelector(".hc-track");
           if (!track) return;
-          var a = series(rows);
+          var a = series(data);
           track.innerHTML = a + '<g transform="translate(' + W + ' 0)">' + a + "</g>";
         }
-        var BASE = 10000, MAX = 120000;
-        var delay = BASE;
-        var timer = null;
-        var inflight = false;
-        function schedule() {
-          if (timer) window.clearTimeout(timer);
-          timer = null;
-          window.__heroChartTimer = null;
-          if (document.hidden || !document.querySelector(".hero-chart-svg")) return;
-          timer = window.setTimeout(load, delay);
-          window.__heroChartTimer = timer;
+        function parse(rowsRaw) {
+          var out = [];
+          for (var i = 0; i < rowsRaw.length; i++) {
+            var r = rowsRaw[i];
+            out.push([Number(r[0]), Number(r[1]), Number(r[2]), Number(r[3]), Number(r[4]), Number(r[6]) || 0]);
+          }
+          return out;
         }
-        function load() {
-          if (inflight || document.hidden) return;
+        var fmt = null;
+        try { fmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }); } catch (e) {}
+        function showPrice(price, up) {
+          var el = document.getElementById("hero-ticker-px");
+          if (!el) return;
+          el.textContent = (fmt ? fmt.format(price) : Math.round(price).toLocaleString()) + " $";
+          el.className = "hero-ticker__px " + (up ? "hc-up" : "hc-dn");
+        }
+        function tick(price, ts) {
+          if (!rows || !rows.length || !isFinite(price)) return;
+          var last = rows[rows.length - 1];
+          var min = ts ? Math.floor(ts / 60000) * 60 : 0;
+          if (min && min > last[0]) {
+            rows.push([min, price, price, price, price]);
+            if (rows.length > 120) rows.shift();
+            last = rows[rows.length - 1];
+          }
+          last[4] = price;
+          if (price > last[2]) last[2] = price;
+          if (price < last[3]) last[3] = price;
+          paint(rows);
+          showPrice(price, price >= last[1]);
+          queueSave();
+        }
+
+        function fetchOHLC() {
+          if (inflight || stopped) return;
           inflight = true;
           fetch("https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1", { cache: "no-store" })
             .then(function (r) { if (!r.ok) throw 0; return r.json(); })
             .then(function (data) {
               var res = data && data.result;
               if (!res) throw 0;
-              var rows = null;
-              for (var k in res) { if (Array.isArray(res[k])) { rows = res[k]; break; } }
-              if (!rows || rows.length < 60) throw 0;
-              var slice = rows.slice(-120).map(function (r) {
-                return [0, Number(r[1]), Number(r[2]), Number(r[3]), Number(r[4])];
-              });
-              paint(slice);
-              delay = BASE;
+              var raw = null;
+              for (var k in res) { if (Array.isArray(res[k])) { raw = res[k]; break; } }
+              if (!raw || raw.length < 60) throw 0;
+              rows = parse(raw.slice(-120));
+              paint(rows);
+              var lb = rows[rows.length - 1];
+              showPrice(lb[4], lb[4] >= lb[1]);
+              save();
+              pollDelay = BASE;
             })
-            .catch(function () { delay = Math.min(MAX, delay * 2); })
-            .then(function () { inflight = false; schedule(); });
+            .catch(function () { pollDelay = Math.min(MAX, pollDelay * 2); })
+            .then(function () { inflight = false; });
+        }
+        function schedulePoll() {
+          if (pollTimer) window.clearTimeout(pollTimer);
+          pollTimer = null;
+          if (!pollOn || stopped) return;
+          pollTimer = window.setTimeout(function () {
+            fetchOHLC();
+            schedulePoll();
+          }, pollDelay);
+        }
+        function startPolling() {
+          if (pollOn) return;
+          pollOn = true;
+          pollDelay = BASE;
+          fetchOHLC();
+          schedulePoll();
+        }
+        function stopPolling() {
+          pollOn = false;
+          if (pollTimer) window.clearTimeout(pollTimer);
+          pollTimer = null;
+        }
+        function closeWS() {
+          if (wsTimer) window.clearTimeout(wsTimer);
+          wsTimer = null;
+          if (ws) {
+            var old = ws;
+            ws = null;
+            window.__heroChartWs = null;
+            old.onopen = old.onmessage = old.onclose = old.onerror = null;
+            try { old.close(); } catch (e) {}
+          }
+        }
+        function connectWS() {
+          if (stopped || document.hidden || ws || !("WebSocket" in window)) return;
+          var sock;
+          try { sock = new WebSocket("wss://ws.kraken.com/v2"); } catch (e) { wsFailed(); return; }
+          ws = sock;
+          window.__heroChartWs = sock;
+          sock.onopen = function () {
+            if (ws !== sock) return;
+            wsTries = 0;
+            window.__heroChartTick = 0;
+            stopPolling();
+            try {
+              sock.send(JSON.stringify({ method: "subscribe", params: { channel: "ticker", symbol: ["BTC/USD"] } }));
+            } catch (e) {}
+          };
+          sock.onmessage = function (ev) {
+            if (ws !== sock) return;
+            var msg;
+            try { msg = JSON.parse(ev.data); } catch (e) { return; }
+            if (!msg || msg.channel !== "ticker" || !msg.data) return;
+            for (var i = 0; i < msg.data.length; i++) {
+              var p = Number(msg.data[i].last);
+              var t = Date.parse(msg.data[i].timestamp);
+              if (p > 0) { tick(p, isFinite(t) ? t : 0); window.__heroChartTick = (window.__heroChartTick || 0) + 1; }
+            }
+          };
+          sock.onerror = function () { if (ws === sock) { try { sock.close(); } catch (e) {} } };
+          sock.onclose = function () {
+            if (ws !== sock) return;
+            ws = null;
+            window.__heroChartWs = null;
+            if (stopped || document.hidden) return;
+            wsTries++;
+            if (wsTries > 4) { startPolling(); return; }
+            wsTimer = window.setTimeout(connectWS, Math.min(30000, 1000 * Math.pow(2, wsTries - 1)));
+          };
+        }
+        function wsFailed() {
+          wsTries++;
+          if (wsTries > 4) { startPolling(); return; }
+          wsTimer = window.setTimeout(connectWS, Math.min(30000, 1000 * Math.pow(2, wsTries - 1)));
         }
         function start() {
-          if (timer) window.clearTimeout(timer);
-          timer = null;
-          window.__heroChartTimer = null;
-          delay = BASE;
-          if (!document.querySelector(".hero-chart-svg")) return;
-          if (document.hidden) return;
-          load();
+          closeWS();
+          stopPolling();
+          stopped = false;
+          wsTries = 0;
+          if (!document.querySelector(".hero-chart-svg")) { stopped = true; return; }
+          if (document.hidden) { stopped = true; return; }
+          restore();
+          setAnim();
+          fetchOHLC();
+          connectWS();
+        }
+        function halt() {
+          stopped = true;
+          closeWS();
+          stopPolling();
         }
         document.addEventListener("visibilitychange", function () {
-          if (document.hidden) {
-            if (timer) window.clearTimeout(timer);
-            timer = null;
-            window.__heroChartTimer = null;
-          } else {
-            delay = BASE;
-            if (!inflight) load();
-          }
+          if (document.hidden) { save(); halt(); }
+          else start();
         });
+        window.addEventListener("pagehide", save);
+        window.addEventListener("beforeunload", save);
         start();
         document.addEventListener("astro:page-load", start);
       })();

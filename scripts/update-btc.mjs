@@ -14,12 +14,13 @@ async function main() {
   const rows = Object.values(data.result).find(Array.isArray);
   if (!rows || rows.length < 60) throw new Error("no rows");
   // rows: [time, open, high, low, close, vwap, volume, count]
-  const days = rows.slice(-121, -1).map(r => ({
+  const days = rows.slice(-120).map(r => ({
     t: new Date(Number(r[0]) * 1000).toISOString(),
     o: Number(r[1]),
     h: Number(r[2]),
     l: Number(r[3]),
     c: Number(r[4]),
+    v: Number(r[6]),
   }));
   const json = JSON.stringify(days);
   if (existsSync(OUT) && readFileSync(OUT, "utf8") === json) {
