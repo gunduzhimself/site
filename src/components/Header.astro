@@ -49,7 +49,7 @@ const isActive = (path: string) => {
   >
     <a
       href={getRelativeLocaleUrl(locale, "")}
-      class="absolute top-2 ps-2 py-1 leading-none whitespace-nowrap sm:static sm:top-auto sm:my-auto"
+      class="absolute top-2 shrink-0 ps-2 py-1 leading-none whitespace-nowrap sm:static sm:top-auto sm:my-auto"
       aria-label={site.title}
     >
       <img
@@ -57,14 +57,14 @@ const isActive = (path: string) => {
         alt="Kağan Gündüz"
         width="720"
         height="247"
-        class="block h-[45px] w-auto dark:hidden sm:h-[60px]"
+        class="block h-[45px] w-auto max-w-none shrink-0 dark:hidden sm:h-[60px]"
       />
       <img
         src="/kg-wordmark-white.png"
         alt="Kağan Gündüz"
         width="720"
         height="247"
-        class="hidden h-[45px] w-auto dark:block sm:h-[60px]"
+        class="hidden h-[45px] w-auto max-w-none shrink-0 dark:block sm:h-[60px]"
       />
     </a>
     <nav
