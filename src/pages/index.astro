@@ -12,6 +12,8 @@ import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
+import btcDays from "@/data/btc-daily.json";
+import { heroChartSvg } from "@/utils/heroChart";
 
 const { socials, posts: postsConfig } = config;
 
@@ -23,6 +25,7 @@ const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
+const heroChart = heroChartSvg(btcDays as any);
 ---
 
 <Layout>
@@ -33,7 +36,8 @@ const homePath = getRelativeLocaleUrl(locale, "");
     data-home-path={homePath}
     class="app-layout my-1"
   >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
+    <section id="hero" class="border-border relative isolate overflow-hidden border-b pt-8 pb-6">
+      <div class="hero-chart" aria-hidden="true" set:html={heroChart} />
       <h1 class="font-app mb-2 text-xl font-semibold tracking-wide">
         <span aria-hidden="true" class="me-2">👋🏻</span>Merhaba,<span class="sr-only">Kağan Gündüz</span>
       </h1>
