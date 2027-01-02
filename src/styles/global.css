@@ -231,26 +231,6 @@ html:not(.booting) #boot {
   margin-top: 10px;
 }
 
-.boot-phead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-}
-
-
-
-.boot-psym {
-  color: var(--b-fg1);
-  font-size: 15px;
-  letter-spacing: 0.08em;
-}
-
-.boot-psym span {
-  color: var(--b-fg7);
-}
-
 .boot-pprice {
   color: var(--b-fg2);
   font-size: 12px;
