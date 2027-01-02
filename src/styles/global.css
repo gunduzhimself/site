@@ -149,3 +149,843 @@
     transition: none;
   }
 }
+
+/* First-load curtain: a trading-terminal boot screen. */
+html.booting {
+  overflow: hidden;
+}
+
+html:not(.booting) #boot {
+  display: none;
+}
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  background-color: #08080a;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 480ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+#boot.boot-out {
+  clip-path: inset(0 0 0 100%);
+}
+
+.boot-desktop {
+  display: none;
+}
+
+.boot-phone {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 34px 22px 26px;
+  box-sizing: border-box;
+}
+
+.boot-phone > * + * {
+  margin-top: 10px;
+}
+
+.boot-phead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+
+
+.boot-psym {
+  color: #c9c9cb;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.boot-psym span {
+  color: #3f3f43;
+}
+
+.boot-pprice {
+  color: #b9b9bb;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.boot-tabs {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #171719;
+  color: #5c5c60;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.boot-tab--on {
+  color: #c9c9cb;
+  box-shadow: inset 0 -1px 0 #6f6f72;
+}
+
+.boot-pchart {
+  flex: 1 1 auto;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+}
+
+.boot-pindic {
+  display: flex;
+  gap: 12px;
+  color: #4a4a4e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.boot-pbottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #171719;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.boot-pbtn {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 0;
+  border: 1px solid #222225;
+  border-radius: 3px;
+}
+
+.boot-pico {
+  display: block;
+  width: 14px;
+  height: 12px;
+}
+
+.boot-pico--chart {
+  border-left: 1px solid #6f6f72;
+  border-bottom: 1px solid #6f6f72;
+  background-image: linear-gradient(to top right, transparent 46%, #6f6f72 46%, #6f6f72 54%, transparent 54%);
+}
+
+.boot-pico--list {
+  border-top: 1px solid #6f6f72;
+  border-bottom: 1px solid #6f6f72;
+  position: relative;
+}
+
+.boot-pico--list::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background-color: #6f6f72;
+}
+
+.boot-pmini {
+  display: grid;
+  grid-template-columns: 1fr 92px;
+  gap: 10px;
+  align-items: center;
+}
+
+.boot-pmini .boot-chart--rsi {
+  height: 40px;
+}
+
+.boot-psparks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 6px;
+}
+
+.boot-psparks svg {
+  display: block;
+  width: 100%;
+  height: 12px;
+  overflow: visible;
+}
+
+.boot-pdepth {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 34px;
+}
+
+.boot-sep {
+  flex: 0 0 auto;
+  height: 1px;
+  margin: 8px 0;
+  background-color: #171719;
+}
+
+.boot-depth {
+  display: flex;
+  flex: 0 0 56px;
+  align-items: flex-end;
+  gap: 3px;
+  height: 56px;
+}
+
+.boot-dbar {
+  flex: 1 1 0;
+  height: var(--h);
+  opacity: 0;
+  animation: boot-heat 2400ms ease-out infinite;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+.boot-dbar--up { background-color: #2b573a; }
+.boot-dbar--down { background-color: #6d2f2c; }
+
+.boot-heatgrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+
+.boot-hb {
+  display: block;
+  height: 11px;
+  opacity: 0;
+  animation: boot-heat 2400ms ease-out infinite;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+.boot-hb--u { background-color: #2b573a; }
+.boot-hb--d { background-color: #6d2f2c; }
+.boot-hb--n { background-color: #1b1b1d; }
+
+.boot-sub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.boot-sub .boot-chart--rsi,
+.boot-sub .boot-chart--line {
+  flex: none;
+  height: 56px;
+}
+
+.boot-hist .boot-chart--macd {
+  height: 44px;
+}
+
+.boot-ptabs {
+  display: flex;
+  gap: 6px;
+}
+
+.boot-ptabs i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #2c2c2f;
+  border-radius: 2px;
+}
+
+.boot-pfoot {
+  color: #5f5f61;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.boot-label {
+  margin: 14px 0 6px;
+  color: #3a3a3e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+
+.boot-chart {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.boot-chart * {
+  vector-effect: non-scaling-stroke;
+}
+
+.boot-grid line,
+.boot-ticks line,
+.boot-candle rect,
+.boot-vol,
+.boot-macd {
+  shape-rendering: crispEdges;
+}
+
+.boot-chart--candles {
+  height: 100%;
+}
+
+.boot-chart--rsi,
+.boot-chart--macd,
+.boot-chart--line {
+  height: 54px;
+}
+
+.boot-sparks {
+  display: flex;
+  gap: 10px;
+}
+
+.boot-sparks svg {
+  width: 44px;
+  height: 14px;
+  overflow: visible;
+}
+
+.boot-sparks path,
+.boot-psparks path {
+  fill: none;
+  stroke: #6f6f72;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: boot-draw 2200ms cubic-bezier(0.33, 0.02, 0.67, 1) infinite;
+}
+
+.boot-heat {
+  display: flex;
+  gap: 2px;
+}
+
+.boot-heat span {
+  width: 7px;
+  height: 12px;
+  opacity: 0;
+  animation: boot-heat 2400ms ease-out infinite;
+}
+
+.boot-heat span:nth-child(1) { background-color: #3d8054; animation-delay: 0ms; }
+.boot-heat span:nth-child(2) { background-color: #2b573a; animation-delay: 90ms; }
+.boot-heat span:nth-child(3) { background-color: #262629; animation-delay: 180ms; }
+.boot-heat span:nth-child(4) { background-color: #6d2f2c; animation-delay: 270ms; }
+.boot-heat span:nth-child(5) { background-color: #a4443f; animation-delay: 360ms; }
+.boot-heat span:nth-child(6) { background-color: #4a2321; animation-delay: 450ms; }
+.boot-heat span:nth-child(7) { background-color: #2b573a; animation-delay: 540ms; }
+.boot-heat span:nth-child(8) { background-color: #6d2f2c; animation-delay: 630ms; }
+
+.boot-grid line {
+  stroke: #1c1c1e;
+  stroke-width: 0.6;
+  opacity: 0;
+  animation: boot-fade 420ms ease-out 220ms both;
+}
+
+.boot-ticks line {
+  stroke: #2a2a2d;
+  stroke-width: 0.5;
+  opacity: 0;
+  animation: boot-fade 420ms ease-out 260ms both;
+}
+
+.boot-candle {
+  opacity: 0;
+  animation: boot-candle-live 3200ms ease-out infinite;
+  animation-delay: calc(var(--i) * 22ms);
+}
+
+@keyframes boot-candle-live {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  5% {
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(-1.6px);
+  }
+  50% {
+    transform: translateY(0.6px);
+  }
+  75% {
+    transform: translateY(-1.2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.boot-candle line {
+  stroke-width: 0.9;
+}
+
+.boot-candle--up line {
+  stroke: #3d8054;
+}
+
+.boot-candle--up rect {
+  fill: #14261a;
+  stroke: #3d8054;
+  stroke-width: 0.8;
+}
+
+.boot-candle--down line {
+  stroke: #a4443f;
+}
+
+.boot-candle--down rect {
+  fill: #a4443f;
+  stroke: #6d2f2c;
+  stroke-width: 0.6;
+}
+
+.boot-vol {
+  opacity: 0;
+  animation: boot-candle 2400ms ease-out infinite;
+  animation-delay: calc(var(--i) * 28ms);
+}
+
+.boot-vol--up {
+  fill: #2b573a;
+  stroke: #1c3a25;
+  stroke-width: 0.5;
+}
+
+.boot-vol--down {
+  fill: #6d2f2c;
+  stroke: #471d1b;
+  stroke-width: 0.5;
+}
+
+.boot-ma {
+  fill: none;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: boot-draw 1600ms cubic-bezier(0.33, 0.02, 0.67, 1) 900ms infinite;
+}
+
+.boot-ma--fast {
+  stroke: #b0b0b2;
+  opacity: 0.75;
+}
+
+.boot-ma--slow {
+  stroke: #6a6a6c;
+  opacity: 0.9;
+}
+
+.boot-line-path {
+  fill: none;
+  stroke: #8d8d8f;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: boot-draw 1600ms cubic-bezier(0.33, 0.02, 0.67, 1) 200ms infinite;
+}
+
+.boot-line-path--rsi {
+  stroke: #7a7a7e;
+  stroke-width: 0.9;
+}
+
+.boot-line-dot {
+  fill: #a8a8a8;
+  opacity: 0;
+  animation: boot-dot 2400ms ease-out 200ms infinite;
+}
+
+.boot-macd {
+  opacity: 0;
+  animation: boot-candle 2400ms ease-out infinite;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.boot-macd--up {
+  fill: #2b573a;
+}
+
+.boot-macd--down {
+  fill: #6d2f2c;
+}
+
+.boot-dots::after {
+  content: "";
+  animation: boot-dots 900ms steps(4, end) infinite;
+}
+
+.boot-cursor {
+  display: inline-block;
+  width: 5px;
+  height: 11px;
+  margin-left: 2px;
+  vertical-align: -1px;
+  background-color: #6f6f72;
+  animation: boot-blink 1000ms steps(1, end) infinite;
+}
+
+.boot-up {
+  color: #3d8054;
+}
+
+.boot-sk {
+  display: inline-block;
+  width: var(--w, 100%);
+  height: 5px;
+  border-radius: 1px;
+  background-color: #262629;
+  vertical-align: middle;
+  animation: boot-shimmer 1800ms ease-in-out infinite;
+}
+
+.boot-sk--up {
+  background-color: #1e3a27;
+}
+
+.boot-sk--down {
+  background-color: #3a1f1e;
+}
+
+.boot-sk--axis {
+  height: 4px;
+}
+
+@keyframes boot-shimmer {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.boot-down {
+  color: #a4443f;
+}
+
+.boot-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.boot-rows span {
+  display: block;
+  height: 3px;
+  background-color: #262629;
+  opacity: 0;
+  animation: boot-rowflow 2600ms ease-out infinite;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+@keyframes boot-rowflow {
+  0% {
+    opacity: 0;
+    width: 20%;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    width: 100%;
+  }
+  100% {
+    opacity: 0;
+    width: 40%;
+  }
+}
+
+@keyframes boot-candle {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes boot-heat {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes boot-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes boot-dot {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes boot-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes boot-dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+
+@keyframes boot-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+@media (min-width: 768px) {
+  .boot-phone {
+    display: none;
+  }
+
+  .boot-desktop {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0 56px 28px;
+    box-sizing: border-box;
+  }
+
+  .boot-strip {
+    position: relative;
+    margin: 0 -40px;
+    padding: 12px 0;
+    border-bottom: 1px solid #171719;
+    overflow: hidden;
+    color: #3a3a3e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .boot-strip__run {
+    display: inline-block;
+    animation: boot-marquee 24s linear infinite;
+  }
+
+  @keyframes boot-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .boot-board {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr) 168px;
+    gap: 28px;
+    min-height: 0;
+    padding-top: 18px;
+  }
+
+  .boot-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .boot-col--left {
+    border-right: 1px solid #171719;
+    padding-right: 16px;
+  }
+
+  .boot-col--right {
+    border-left: 1px solid #171719;
+    padding-left: 16px;
+  }
+
+  .boot-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .boot-legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 8px;
+    color: #3a3a3e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .boot-panel {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 8px;
+    min-height: 240px;
+    overflow: hidden;
+  }
+
+  .boot-panel .boot-chart--candles {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .boot-yaxis {
+    display: flex;
+    flex: 0 0 46px;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 0;
+    color: #3f3f43;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .boot-xaxis {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 36px 0 0;
+    color: #3f3f43;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+  }
+
+  .boot-chart--macd,
+  .boot-chart--rsi {
+    height: 52px;
+  }
+
+  .boot-chart--line {
+    flex: 0 0 108px;
+    height: 108px;
+  }
+
+  .boot-sparks {
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .boot-sparks svg {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 52px;
+    height: 16px;
+  }
+
+  .boot-watch {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .boot-wrow,
+  .boot-trow {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+    color: #6a6a6e;
+    opacity: 0;
+    animation: boot-heat 2400ms ease-out infinite;
+    animation-delay: calc(var(--i) * 140ms);
+  }
+
+  .boot-wsym {
+    color: #9a9a9e;
+  }
+
+  .boot-tape {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .boot-clock {
+    color: #9a9a9e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+
+  .boot-heat span {
+    width: 11px;
+    height: 20px;
+  }
+
+  .boot-foot {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 18px;
+    border-top: 1px solid #171719;
+    color: #5f5f61;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .boot-session {
+    color: #4a4a4e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-candle,
+  .boot-vol,
+  .boot-macd,
+  .boot-dbar,
+  .boot-hb,
+  .boot-heat span,
+  .boot-rows span,
+  .boot-wrow,
+  .boot-trow {
+    opacity: 1;
+    animation: none;
+  }
+
+  .boot-ma,
+  .boot-line-path,
+  .boot-sparks path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .boot-line-dot,
+  .boot-grid line,
+  .boot-ticks line {
+    opacity: 1;
+    animation: none;
+  }
+
+  .boot-dots::after {
+    content: "...";
+    animation: none;
+  }
+
+  .boot-cursor,
+  .boot-strip__run {
+    animation: none;
+  }
+}
