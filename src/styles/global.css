@@ -1506,3 +1506,46 @@ html:not(.booting) #boot {
 #boot[data-v="b"] .bx-strip {
   margin-top: auto;
 }
+
+#boot[data-v="d"] .bx-head,
+#boot[data-v="d"] .bx-lines,
+#boot[data-v="d"] .bx-strip,
+#boot[data-v="d"] .bx-post {
+  display: none;
+}
+
+.bx-f-dom {
+  order: 1;
+}
+
+.bx-f-dot {
+  display: none;
+  order: 2;
+}
+
+.bx-f-load {
+  order: 3;
+}
+
+#boot[data-v="d"] .bx-foot {
+  border-top: none;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-bottom: 1.1rem;
+  font-size: 9.5px;
+  opacity: 0.75;
+}
+
+#boot[data-v="d"] .bx-f-load {
+  order: 1;
+}
+
+#boot[data-v="d"] .bx-f-dot {
+  display: inline;
+  order: 2;
+  opacity: 0.6;
+}
+
+#boot[data-v="d"] .bx-f-dom {
+  order: 3;
+}
