@@ -1569,12 +1569,32 @@ html:not(.booting) #boot {
   to { opacity: 0.65; }
 }
 
+@keyframes bx-pulse {
+  0% { opacity: 0; }
+  12% { opacity: 0.65; }
+  68% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+
+@keyframes bx-clip-v {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
 #boot[data-v="d"] .bx-chart,
 #boot[data-v="d2"] .bx-chart {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(46rem, calc(100% - 2rem));
+  height: auto;
   opacity: 0.65;
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 48%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 48%, transparent 100%);
-  animation: bx-clip 1450ms linear both, bx-fade 280ms ease-out both;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  animation: bx-clip 1800ms linear both, bx-pulse 2200ms ease-in-out infinite;
 }
 
 #boot[data-v="d"] .bx-chart rect.hc-vol,

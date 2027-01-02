@@ -28,8 +28,6 @@ const {
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
 const rssHref = getAssetPath("rss.xml");
-const homePath = Astro.url.pathname.replace(/\/+$/, "").replace(/\/index\.html$/, "");
-const isHome = homePath === "";
 ---
 
 <!doctype html>
@@ -121,13 +119,11 @@ const isHome = homePath === "";
       })();
     </script>
 
-    {isHome && (
     <script is:inline>
       (function () {
         document.documentElement.classList.add("booting");
       })();
     </script>
-    )}
 
     <ClientRouter />
 
@@ -136,7 +132,6 @@ const isHome = homePath === "";
   <body
     class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
   >
-    {isHome && (
     <div id="boot" aria-hidden="true" data-v="d">
       <div class="bx-wrap">
         <div class="bx-head">
@@ -232,7 +227,6 @@ const isHome = homePath === "";
         bx.setAttribute("data-v", q);
       })();
     </script>
-    )}
 
     <script is:inline>
       (function () {
@@ -246,7 +240,7 @@ const isHome = homePath === "";
           if (!el.getAnimations) return [];
           try {
             return el.getAnimations({ subtree: true }).filter(function (a) {
-              return a.animationName === "boot-clip" || a.animationName === "bx-clip";
+              return a.animationName === "boot-clip" || a.animationName === "bx-clip" || a.animationName === "bx-clip-v";
             });
           } catch (e) {
             return [];
@@ -317,9 +311,10 @@ const isHome = homePath === "";
           var done = false;
           var planned = false;
           var list = reduce ? [] : clipAnims(el);
+          var REVEAL = 1800;
           list.forEach(function (a) {
             try {
-              a.effect.updateTiming({ duration: MAX_HOLD, fill: "both" });
+              a.effect.updateTiming({ duration: REVEAL, fill: "both" });
               a.playbackRate = 1;
             } catch (e) {}
           });
@@ -333,15 +328,6 @@ const isHome = homePath === "";
             planned = true;
             var elapsed = performance.now() - startAt;
             var hold = reduce ? 0 : Math.min(MAX_HOLD, Math.max(MIN_HOLD, elapsed));
-            if (!reduce && hold > elapsed) {
-              list.forEach(function (a) {
-                try {
-                  var cur = Number(a.currentTime) || 0;
-                  if (cur >= MAX_HOLD) return;
-                  a.playbackRate = (MAX_HOLD - cur) / (hold - elapsed);
-                } catch (e) {}
-              });
-            }
             window.setTimeout(finish, Math.max(0, hold - elapsed));
           }
           window.setTimeout(ready, MAX_HOLD);
@@ -382,7 +368,7 @@ const isHome = homePath === "";
           root.classList.add("booting");
           document.body.appendChild(nb);
           tickTimes(nb);
-          fitClip(nb, 1800);
+          fitClip(nb, 2000);
         }
         function endNav() {
           if (!ctrl.navBoot) return;
@@ -397,17 +383,14 @@ const isHome = homePath === "";
             tickTimes(fresh);
             target = fresh;
           }
-          var wait = reduce ? 0 : Math.max(0, 1800 - (performance.now() - ctrl.navAt));
+          var wait = reduce ? 0 : Math.max(0, 2000 - (performance.now() - ctrl.navAt));
           if (!reduce) fitClip(target, wait);
           window.setTimeout(function () {
             wipeOut(target, reduce);
           }, wait);
         }
 
-        document.addEventListener("astro:before-preparation", function (ev) {
-          var to = ev.detail && ev.detail.to;
-          var p = to && to.pathname ? to.pathname.replace(/\/+$/, "").replace(/\/index\.html$/, "") : "";
-          if (to && p !== "") return;
+        document.addEventListener("astro:before-preparation", function () {
           startNav();
         });
         document.addEventListener("astro:page-load", function () {
