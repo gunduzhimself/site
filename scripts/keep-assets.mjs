@@ -11,6 +11,7 @@ if (existsSync(SRC)) {
   for (const f of readdirSync(SRC)) {
     if (/\.(css|js)$/.test(f)) cpSync(`${SRC}/${f}`, `${DST}/${f}`);
   }
+  if (existsSync(`${SRC}/fonts`)) cpSync(`${SRC}/fonts`, `${DST}/fonts`, { recursive: true });
 }
 
 function walk(dir) {
