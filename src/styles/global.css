@@ -1047,7 +1047,7 @@ html:not(.booting) #boot {
 }
 
 /* Home hero backdrop: real BTC daily candles, faint and masked from the left. */
-#hero > :not(.hero-chart):not(.hero-ticker) {
+#hero > :not(.hero-chart):not(.hero-meta) {
   position: relative;
   z-index: 1;
 }
@@ -1081,7 +1081,7 @@ html:not(.booting) #boot {
   display: block;
   width: 200%;
   height: 100%;
-  animation: hero-chart-scroll 600s linear infinite;
+  animation: hero-chart-scroll 240s linear infinite;
 }
 
 @keyframes hero-chart-scroll {
@@ -1181,11 +1181,22 @@ html:not(.booting) #boot {
   }
 }
 
-.hero-ticker {
+.hero-meta {
   position: absolute;
+  left: 0;
   right: 0;
   bottom: 2px;
   z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.hero-ticker {
+  display: inline-flex;
+  flex: none;
   display: flex;
   align-items: baseline;
   gap: 0.35rem;
@@ -1211,9 +1222,92 @@ html:not(.booting) #boot {
 }
 
 @media (max-width: 767px) {
+  .hero-meta {
+    position: static;
+    flex-wrap: wrap;
+    margin-top: 0.55rem;
+    row-gap: 0.35rem;
+  }
+
   .hero-ticker {
-    right: 4px;
-    bottom: 4px;
     font-size: 0.66rem;
+    margin-left: auto;
+  }
+}
+
+.hero-ticker__px.is-pulse {
+  animation: hero-ticker-pulse 180ms ease-out;
+  transform-origin: right center;
+}
+
+@keyframes hero-ticker-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ticker__px.is-pulse {
+    animation: none;
+  }
+}
+
+.hero-strip {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.7rem;
+  font-size: 0.7rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hero-strip__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+}
+
+.hero-strip__name {
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+
+.hero-strip__val {
+  color: var(--muted-foreground);
+}
+
+.hero-strip__chg.hc-up {
+  color: #3d8054;
+}
+
+.hero-strip__chg.hc-dn {
+  color: #a4443f;
+}
+
+.hero-strip__item.is-closed .hero-strip__val {
+  opacity: 0.65;
+}
+
+.hero-strip__item.is-closed .hero-strip__chg {
+  opacity: 0.65;
+}
+
+@media (max-width: 767px) {
+  .hero-strip {
+    gap: 0.5rem;
+    font-size: 0.62rem;
+    flex-wrap: wrap;
+    white-space: normal;
+    flex: 1 1 100%;
   }
 }
