@@ -119,11 +119,6 @@ const rssHref = getAssetPath("rss.xml");
 
     <script is:inline>
       (function () {
-        try {
-          if (sessionStorage.getItem("kg-booted") === "1") return;
-        } catch {
-          return;
-        }
         document.documentElement.classList.add("booting");
       })();
     </script>
@@ -174,7 +169,7 @@ const rssHref = getAssetPath("rss.xml");
           </aside>
           <div class="boot-main">
             <div class="boot-panel">
-<svg class="boot-chart boot-chart--candles" viewBox="0 0 240 64" preserveAspectRatio="none">
+<svg class="boot-chart boot-chart--candles" viewBox="0 0 240 64" preserveAspectRatio="none"><defs><clipPath id="bootclip1"><rect class="boot-clip" x="0" y="0" width="240" height="64"></rect></clipPath></defs>
   <g class="boot-grid">
     <line x1="0" y1="12" x2="240" y2="12"></line>
     <line x1="0" y1="24" x2="240" y2="24"></line>
@@ -426,9 +421,9 @@ const rssHref = getAssetPath("rss.xml");
     <line x1="238.00" y1="14.51" x2="238.00" y2="25.23"></line>
     <rect x="236.76" y="18.36" width="2.48" height="4.32"></rect>
   </g>
-  <path class="boot-ma boot-ma--fast" d="M18.0 9.9 L22.0 12.6 L26.0 14.8 L30.0 17.5 L34.0 22.0 L38.0 25.4 L42.0 27.3 L46.0 29.3 L50.0 28.3 L54.0 25.7 L58.0 23.7 L62.0 22.1 L66.0 19.5 L70.0 19.4 L74.0 18.3 L78.0 16.3 L82.0 15.2 L86.0 14.8 L90.0 14.6 L94.0 16.8 L98.0 20.3 L102.0 22.2 L106.0 25.7 L110.0 27.1 L114.0 28.4 L118.0 28.4 L122.0 29.6 L126.0 30.5 L130.0 33.5 L134.0 35.4 L138.0 36.3 L142.0 35.3 L146.0 32.5 L150.0 29.5 L154.0 27.6 L158.0 26.8 L162.0 28.5 L166.0 30.8 L170.0 31.9 L174.0 31.4 L178.0 31.0 L182.0 29.9 L186.0 30.9 L190.0 33.5 L194.0 36.5 L198.0 38.5 L202.0 39.3 L206.0 40.0 L210.0 38.9 L214.0 37.5 L218.0 37.9 L222.0 38.7 L226.0 37.4 L230.0 35.4 L234.0 32.7 L238.0 28.6" pathLength="1"></path>
+  <g clip-path="url(#bootclip1)"><path class="boot-ma boot-ma--fast" d="M18.0 9.9 L22.0 12.6 L26.0 14.8 L30.0 17.5 L34.0 22.0 L38.0 25.4 L42.0 27.3 L46.0 29.3 L50.0 28.3 L54.0 25.7 L58.0 23.7 L62.0 22.1 L66.0 19.5 L70.0 19.4 L74.0 18.3 L78.0 16.3 L82.0 15.2 L86.0 14.8 L90.0 14.6 L94.0 16.8 L98.0 20.3 L102.0 22.2 L106.0 25.7 L110.0 27.1 L114.0 28.4 L118.0 28.4 L122.0 29.6 L126.0 30.5 L130.0 33.5 L134.0 35.4 L138.0 36.3 L142.0 35.3 L146.0 32.5 L150.0 29.5 L154.0 27.6 L158.0 26.8 L162.0 28.5 L166.0 30.8 L170.0 31.9 L174.0 31.4 L178.0 31.0 L182.0 29.9 L186.0 30.9 L190.0 33.5 L194.0 36.5 L198.0 38.5 L202.0 39.3 L206.0 40.0 L210.0 38.9 L214.0 37.5 L218.0 37.9 L222.0 38.7 L226.0 37.4 L230.0 35.4 L234.0 32.7 L238.0 28.6" pathLength="1"></path>
   <path class="boot-ma boot-ma--slow" d="M46.0 19.6 L50.0 20.8 L54.0 21.6 L58.0 22.3 L62.0 23.5 L66.0 23.6 L70.0 23.6 L74.0 23.1 L78.0 21.8 L82.0 20.7 L86.0 19.2 L90.0 18.2 L94.0 17.9 L98.0 18.5 L102.0 19.2 L106.0 20.0 L110.0 20.3 L114.0 21.6 L118.0 22.3 L122.0 23.9 L126.0 25.9 L130.0 27.9 L134.0 30.2 L138.0 31.3 L142.0 31.6 L146.0 31.0 L150.0 31.0 L154.0 31.0 L158.0 31.2 L162.0 31.6 L166.0 32.0 L170.0 31.9 L174.0 31.3 L178.0 30.1 L182.0 29.4 L186.0 29.8 L190.0 31.2 L194.0 33.0 L198.0 33.9 L202.0 34.2 L206.0 35.3 L210.0 35.5 L214.0 35.8 L218.0 36.4 L222.0 37.3 L226.0 37.9 L230.0 37.8 L234.0 36.5 L238.0 34.4" pathLength="1"></path>
-  <rect class="boot-vol boot-vol--down" style="--i: 0" x="0.76" y="56.30" width="2.48" height="7.70"></rect>
+  </g><g clip-path="url(#bootclip1)"><rect class="boot-vol boot-vol--down" style="--i: 0" x="0.76" y="56.30" width="2.48" height="7.70"></rect>
   <rect class="boot-vol boot-vol--down" style="--i: 1" x="4.76" y="58.44" width="2.48" height="5.56"></rect>
   <rect class="boot-vol boot-vol--down" style="--i: 2" x="8.76" y="56.67" width="2.48" height="7.33"></rect>
   <rect class="boot-vol boot-vol--up" style="--i: 3" x="12.76" y="56.44" width="2.48" height="7.56"></rect>
@@ -488,7 +483,7 @@ const rssHref = getAssetPath("rss.xml");
   <rect class="boot-vol boot-vol--up" style="--i: 57" x="228.76" y="57.45" width="2.48" height="6.55"></rect>
   <rect class="boot-vol boot-vol--up" style="--i: 58" x="232.76" y="59.02" width="2.48" height="4.98"></rect>
   <rect class="boot-vol boot-vol--up" style="--i: 59" x="236.76" y="54.42" width="2.48" height="9.58"></rect>
-</svg>
+</g></svg>
             </div>
             <div class="boot-sub">
 <svg class="boot-chart boot-chart--rsi" viewBox="0 0 240 64" preserveAspectRatio="none">
@@ -542,7 +537,7 @@ const rssHref = getAssetPath("rss.xml");
       <div class="boot-phone">
         <div class="boot-phead"><span class="boot-psym">BTC/USD</span><span class="boot-sk" style="--w:64px"></span></div>
         <div class="boot-pchart">
-<svg class="boot-chart boot-chart--candles" viewBox="0 0 240 64" preserveAspectRatio="none">
+<svg class="boot-chart boot-chart--candles" viewBox="0 0 240 64" preserveAspectRatio="none"><defs><clipPath id="bootclip2"><rect class="boot-clip" x="0" y="0" width="240" height="64"></rect></clipPath></defs>
   <g class="boot-grid">
     <line x1="0" y1="12" x2="240" y2="12"></line>
     <line x1="0" y1="24" x2="240" y2="24"></line>
@@ -794,9 +789,9 @@ const rssHref = getAssetPath("rss.xml");
     <line x1="238.00" y1="4.00" x2="238.00" y2="6.41"></line>
     <rect x="236.76" y="4.56" width="2.48" height="1.63"></rect>
   </g>
-  <path class="boot-ma boot-ma--fast" d="M18.0 43.0 L22.0 43.4 L26.0 42.9 L30.0 42.5 L34.0 42.3 L38.0 42.5 L42.0 41.9 L46.0 41.8 L50.0 41.8 L54.0 41.6 L58.0 40.3 L62.0 39.3 L66.0 38.4 L70.0 37.1 L74.0 36.1 L78.0 35.3 L82.0 34.7 L86.0 33.4 L90.0 32.7 L94.0 32.4 L98.0 32.5 L102.0 32.9 L106.0 33.6 L110.0 33.6 L114.0 33.3 L118.0 32.8 L122.0 31.1 L126.0 29.7 L130.0 28.5 L134.0 27.2 L138.0 25.7 L142.0 24.4 L146.0 23.0 L150.0 21.8 L154.0 20.0 L158.0 18.3 L162.0 16.8 L166.0 15.5 L170.0 14.6 L174.0 14.5 L178.0 14.8 L182.0 15.2 L186.0 15.1 L190.0 15.0 L194.0 15.1 L198.0 14.8 L202.0 15.0 L206.0 15.7 L210.0 16.0 L214.0 15.9 L218.0 15.6 L222.0 15.3 L226.0 14.4 L230.0 12.9 L234.0 11.0 L238.0 9.3" pathLength="1"></path>
+  <g clip-path="url(#bootclip2)"><path class="boot-ma boot-ma--fast" d="M18.0 43.0 L22.0 43.4 L26.0 42.9 L30.0 42.5 L34.0 42.3 L38.0 42.5 L42.0 41.9 L46.0 41.8 L50.0 41.8 L54.0 41.6 L58.0 40.3 L62.0 39.3 L66.0 38.4 L70.0 37.1 L74.0 36.1 L78.0 35.3 L82.0 34.7 L86.0 33.4 L90.0 32.7 L94.0 32.4 L98.0 32.5 L102.0 32.9 L106.0 33.6 L110.0 33.6 L114.0 33.3 L118.0 32.8 L122.0 31.1 L126.0 29.7 L130.0 28.5 L134.0 27.2 L138.0 25.7 L142.0 24.4 L146.0 23.0 L150.0 21.8 L154.0 20.0 L158.0 18.3 L162.0 16.8 L166.0 15.5 L170.0 14.6 L174.0 14.5 L178.0 14.8 L182.0 15.2 L186.0 15.1 L190.0 15.0 L194.0 15.1 L198.0 14.8 L202.0 15.0 L206.0 15.7 L210.0 16.0 L214.0 15.9 L218.0 15.6 L222.0 15.3 L226.0 14.4 L230.0 12.9 L234.0 11.0 L238.0 9.3" pathLength="1"></path>
   <path class="boot-ma boot-ma--slow" d="M46.0 42.6 L50.0 42.6 L54.0 42.1 L58.0 41.4 L62.0 41.0 L66.0 40.7 L70.0 40.0 L74.0 39.2 L78.0 38.4 L82.0 37.9 L86.0 36.9 L90.0 36.1 L94.0 35.3 L98.0 34.6 L102.0 34.3 L106.0 34.1 L110.0 33.7 L114.0 33.2 L118.0 32.8 L122.0 32.2 L126.0 31.8 L130.0 31.1 L134.0 30.6 L138.0 29.9 L142.0 28.9 L146.0 27.8 L150.0 26.4 L154.0 25.0 L158.0 23.5 L162.0 22.0 L166.0 20.6 L170.0 19.6 L174.0 18.7 L178.0 17.8 L182.0 17.0 L186.0 16.1 L190.0 15.7 L194.0 15.4 L198.0 14.9 L202.0 14.9 L206.0 15.1 L210.0 15.3 L214.0 15.5 L218.0 15.3 L222.0 15.2 L226.0 14.9 L230.0 14.4 L234.0 13.8 L238.0 12.9" pathLength="1"></path>
-  <rect class="boot-vol boot-vol--up" style="--i: 0" x="0.76" y="54.48" width="2.48" height="9.52"></rect>
+  </g><g clip-path="url(#bootclip2)"><rect class="boot-vol boot-vol--up" style="--i: 0" x="0.76" y="54.48" width="2.48" height="9.52"></rect>
   <rect class="boot-vol boot-vol--down" style="--i: 1" x="4.76" y="58.09" width="2.48" height="5.91"></rect>
   <rect class="boot-vol boot-vol--up" style="--i: 2" x="8.76" y="54.85" width="2.48" height="9.15"></rect>
   <rect class="boot-vol boot-vol--up" style="--i: 3" x="12.76" y="60.69" width="2.48" height="3.31"></rect>
@@ -856,7 +851,7 @@ const rssHref = getAssetPath("rss.xml");
   <rect class="boot-vol boot-vol--up" style="--i: 57" x="228.76" y="57.36" width="2.48" height="6.64"></rect>
   <rect class="boot-vol boot-vol--up" style="--i: 58" x="232.76" y="53.15" width="2.48" height="10.85"></rect>
   <rect class="boot-vol boot-vol--up" style="--i: 59" x="236.76" y="54.72" width="2.48" height="9.28"></rect>
-</svg>
+</g></svg>
         </div>
         <div class="boot-pmini">
 <svg class="boot-chart boot-chart--rsi" viewBox="0 0 240 64" preserveAspectRatio="none">
@@ -876,43 +871,52 @@ const rssHref = getAssetPath("rss.xml");
 
     <script is:inline>
       (function () {
-        var el = document.getElementById("boot");
         var root = document.documentElement;
-        if (!el) return;
-        if (!root.classList.contains("booting")) {
-          el.remove();
-          return;
+        function start(el) {
+          if (!el || el.dataset.bootStarted) return;
+          el.dataset.bootStarted = "1";
+          root.classList.add("booting");
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var startAt = Date.now();
+          var done = false;
+          function finish() {
+            if (done) return;
+            done = true;
+            el.classList.add("boot-out");
+            window.setTimeout(
+              function () {
+                root.classList.remove("booting");
+                el.remove();
+              },
+              reduce ? 120 : 460
+            );
+          }
+          function ready() {
+            var waited = Date.now() - startAt;
+            var minHold = reduce ? 0 : 2000;
+            window.setTimeout(finish, Math.max(0, minHold - waited));
+          }
+          var fonts =
+            document.fonts && document.fonts.ready
+              ? document.fonts.ready
+              : Promise.resolve();
+          fonts.then(ready);
+          window.addEventListener("load", ready);
+          window.setTimeout(finish, 3000);
         }
-        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var start = Date.now();
-        var done = false;
-        function finish() {
-          if (done) return;
-          done = true;
-          try {
-            sessionStorage.setItem("kg-booted", "1");
-          } catch {}
-          el.classList.add("boot-out");
-          window.setTimeout(
-            function () {
-              root.classList.remove("booting");
-              el.remove();
-            },
-            reduce ? 120 : 460
-          );
+        function pick() {
+          return document.getElementById("boot");
         }
-        function ready() {
-          var waited = Date.now() - start;
-          var minHold = reduce ? 0 : 2000;
-          window.setTimeout(finish, Math.max(0, minHold - waited));
+        document.addEventListener("astro:page-load", function () {
+          start(pick());
+        });
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", function () {
+            start(pick());
+          });
+        } else {
+          start(pick());
         }
-        var fonts =
-          document.fonts && document.fonts.ready
-            ? document.fonts.ready
-            : Promise.resolve();
-        fonts.then(ready);
-        window.addEventListener("load", ready);
-        window.setTimeout(finish, 3000);
       })();
     </script>
 

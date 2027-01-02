@@ -571,6 +571,16 @@ html:not(.booting) #boot {
   stroke-width: 0.5;
 }
 
+.boot-clip {
+  transform-origin: 0 0;
+  animation: boot-clip 1450ms linear both;
+}
+
+@keyframes boot-clip {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 .boot-ma {
   fill: none;
   stroke-width: 0.8;
@@ -962,6 +972,10 @@ html:not(.booting) #boot {
   .boot-wrow,
   .boot-trow {
     opacity: 1;
+    animation: none;
+  }
+
+  .boot-clip {
     animation: none;
   }
 
