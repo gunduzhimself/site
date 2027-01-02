@@ -1560,13 +1560,9 @@ html:not(.booting) #boot {
 
 #boot[data-v="d"] .bx-chart,
 #boot[data-v="d2"] .bx-chart {
-  opacity: 0.14;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.6) 18%, #000 55%);
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.6) 18%, #000 55%);
-}
-
-#boot[data-v="d2"] .bx-chart {
-  opacity: 0.2;
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 #boot[data-v="d"] .bx-chart,
@@ -1574,10 +1570,3 @@ html:not(.booting) #boot {
   shape-rendering: geometricPrecision;
 }
 
-@media (max-width: 767px) {
-  #boot[data-v="d"] .bx-chart,
-  #boot[data-v="d2"] .bx-chart {
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 24%, #000 62%);
-    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 24%, #000 62%);
-  }
-}
