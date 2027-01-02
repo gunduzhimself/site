@@ -93,28 +93,57 @@ const heroChart = heroChartSvg(btcDays as any);
           var a = series(rows);
           track.innerHTML = a + '<g transform="translate(' + W + ' 0)">' + a + "</g>";
         }
+        var BASE = 10000, MAX = 120000;
+        var delay = BASE;
+        var timer = null;
+        var inflight = false;
+        function schedule() {
+          if (timer) window.clearTimeout(timer);
+          timer = null;
+          window.__heroChartTimer = null;
+          if (document.hidden || !document.querySelector(".hero-chart-svg")) return;
+          timer = window.setTimeout(load, delay);
+          window.__heroChartTimer = timer;
+        }
         function load() {
+          if (inflight || document.hidden) return;
+          inflight = true;
           fetch("https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1", { cache: "no-store" })
-            .then(function (r) { return r.json(); })
+            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
             .then(function (data) {
               var res = data && data.result;
-              if (!res) return;
+              if (!res) throw 0;
               var rows = null;
               for (var k in res) { if (Array.isArray(res[k])) { rows = res[k]; break; } }
-              if (!rows || rows.length < 60) return;
-              var slice = rows.slice(-121, -1).map(function (r) {
+              if (!rows || rows.length < 60) throw 0;
+              var slice = rows.slice(-120).map(function (r) {
                 return [0, Number(r[1]), Number(r[2]), Number(r[3]), Number(r[4])];
               });
               paint(slice);
+              delay = BASE;
             })
-            .catch(function () {});
+            .catch(function () { delay = Math.min(MAX, delay * 2); })
+            .then(function () { inflight = false; schedule(); });
         }
         function start() {
-          if (window.__heroChartTimer) window.clearInterval(window.__heroChartTimer);
+          if (timer) window.clearTimeout(timer);
+          timer = null;
+          window.__heroChartTimer = null;
+          delay = BASE;
           if (!document.querySelector(".hero-chart-svg")) return;
+          if (document.hidden) return;
           load();
-          window.__heroChartTimer = window.setInterval(load, 30000);
         }
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) {
+            if (timer) window.clearTimeout(timer);
+            timer = null;
+            window.__heroChartTimer = null;
+          } else {
+            delay = BASE;
+            if (!inflight) load();
+          }
+        });
         start();
         document.addEventListener("astro:page-load", start);
       })();

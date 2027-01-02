@@ -1062,7 +1062,7 @@ html:not(.booting) #boot {
   overflow: hidden;
   pointer-events: none;
   color: var(--foreground);
-  opacity: 0.2;
+  opacity: 0.24;
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
@@ -1140,7 +1140,7 @@ html:not(.booting) #boot {
     right: -6px;
     width: 76%;
     height: auto;
-    opacity: 0.12;
+    opacity: 0.15;
     -webkit-mask-image: linear-gradient(
       to right,
       transparent 0%,
