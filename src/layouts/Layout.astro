@@ -871,51 +871,138 @@ const rssHref = getAssetPath("rss.xml");
 
     <script is:inline>
       (function () {
+        if (window.__bootCtrl) return;
         var root = document.documentElement;
-        function start(el) {
+        var MIN_HOLD = 2000;
+        var MAX_HOLD = 3000;
+        var ctrl = (window.__bootCtrl = { tpl: null, navBoot: null });
+
+        function clipAnims(el) {
+          if (!el.getAnimations) return [];
+          try {
+            return el.getAnimations({ subtree: true }).filter(function (a) {
+              return a.animationName === "boot-clip";
+            });
+          } catch (e) {
+            return [];
+          }
+        }
+        function wipeOut(el, reduce) {
+          el.classList.add("boot-out");
+          window.setTimeout(
+            function () {
+              root.classList.remove("booting");
+              el.remove();
+            },
+            reduce ? 120 : 460
+          );
+        }
+
+        // First load: hold until the page has really loaded, min 2s, max 3s.
+        function startFirst(el) {
           if (!el || el.dataset.bootStarted) return;
           el.dataset.bootStarted = "1";
+          ctrl.tpl = el.cloneNode(true);
+          ctrl.tpl.removeAttribute("data-boot-started");
           root.classList.add("booting");
           var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          var startAt = Date.now();
+          var startAt = performance.now();
           var done = false;
+          var planned = false;
+          var list = reduce ? [] : clipAnims(el);
+          list.forEach(function (a) {
+            try {
+              a.effect.updateTiming({ duration: MAX_HOLD, fill: "both" });
+              a.playbackRate = 1;
+            } catch (e) {}
+          });
           function finish() {
             if (done) return;
             done = true;
-            el.classList.add("boot-out");
-            window.setTimeout(
-              function () {
-                root.classList.remove("booting");
-                el.remove();
-              },
-              reduce ? 120 : 460
-            );
+            wipeOut(el, reduce);
           }
           function ready() {
-            var waited = Date.now() - startAt;
-            var minHold = reduce ? 0 : 2000;
-            window.setTimeout(finish, Math.max(0, minHold - waited));
+            if (planned) return;
+            planned = true;
+            var elapsed = performance.now() - startAt;
+            var hold = reduce ? 0 : Math.min(MAX_HOLD, Math.max(MIN_HOLD, elapsed));
+            if (!reduce && hold > elapsed) {
+              list.forEach(function (a) {
+                try {
+                  var cur = Number(a.currentTime) || 0;
+                  if (cur >= MAX_HOLD) return;
+                  a.playbackRate = (MAX_HOLD - cur) / (hold - elapsed);
+                } catch (e) {}
+              });
+            }
+            window.setTimeout(finish, Math.max(0, hold - elapsed));
           }
-          var fonts =
-            document.fonts && document.fonts.ready
-              ? document.fonts.ready
-              : Promise.resolve();
-          fonts.then(ready);
-          window.addEventListener("load", ready);
-          window.setTimeout(finish, 3000);
+          window.setTimeout(ready, MAX_HOLD);
+          var loaded = document.readyState === "complete";
+          var fontsDone = !(document.fonts && document.fonts.ready);
+          function check() {
+            if (loaded && fontsDone) ready();
+          }
+          if (!loaded) {
+            window.addEventListener("load", function () {
+              loaded = true;
+              check();
+            });
+          }
+          if (!fontsDone) {
+            document.fonts.ready.then(function () {
+              fontsDone = true;
+              check();
+            });
+          }
+          check();
         }
-        function pick() {
-          return document.getElementById("boot");
+
+        // Internal navigation: boot stays for exactly as long as the page takes.
+        function startNav() {
+          if (ctrl.navBoot) return;
+          var cur = document.getElementById("boot");
+          if (!ctrl.tpl && cur) {
+            ctrl.tpl = cur.cloneNode(true);
+            ctrl.tpl.removeAttribute("data-boot-started");
+          }
+          if (!ctrl.tpl) return;
+          var nb = ctrl.tpl.cloneNode(true);
+          nb.removeAttribute("data-boot-started");
+          nb.classList.remove("boot-out");
+          ctrl.navBoot = nb;
+          root.classList.add("booting");
+          document.body.appendChild(nb);
         }
-        document.addEventListener("astro:page-load", function () {
-          start(pick());
+        function endNav() {
+          if (!ctrl.navBoot) return;
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var shown = ctrl.navBoot;
+          ctrl.navBoot = null;
+          var fresh = document.getElementById("boot");
+          if (fresh && fresh !== shown) {
+            shown.remove();
+            fresh.dataset.bootStarted = "1";
+            wipeOut(fresh, reduce);
+          } else {
+            wipeOut(shown, reduce);
+          }
+        }
+
+        document.addEventListener("astro:before-preparation", function () {
+          startNav();
         });
+        document.addEventListener("astro:page-load", function () {
+          if (ctrl.navBoot) endNav();
+        });
+        function bootInitial() {
+          var el = document.getElementById("boot");
+          if (el && !el.dataset.bootStarted) startFirst(el);
+        }
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", function () {
-            start(pick());
-          });
+          document.addEventListener("DOMContentLoaded", bootInitial);
         } else {
-          start(pick());
+          bootInitial();
         }
       })();
     </script>

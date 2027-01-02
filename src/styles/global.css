@@ -160,11 +160,53 @@ html:not(.booting) #boot {
 }
 
 #boot {
+  --b-bg: var(--background);
+  --b-fg1: #1a1a1c;
+  --b-fg2: #2a2a2c;
+  --b-fg3: #4a4a4e;
+  --b-fg4: #5c5c60;
+  --b-fg5: #6f6f72;
+  --b-fg6: #7a7a7e;
+  --b-fg7: #a8a8aa;
+  --b-line1: #e6e6e2;
+  --b-line2: #dcdcd8;
+  --b-line3: #cfcfcb;
+}
+
+[data-theme="dark"] #boot {
+  --b-fg1: #c9c9cb;
+  --b-fg2: #b9b9bb;
+  --b-fg3: #9a9a9e;
+  --b-fg4: #7a7a7e;
+  --b-fg5: #6a6a6e;
+  --b-fg6: #5c5c60;
+  --b-fg7: #3f3f43;
+  --b-line1: #171719;
+  --b-line2: #1c1c1e;
+  --b-line3: #262629;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #boot {
+    --b-fg1: #c9c9cb;
+    --b-fg2: #b9b9bb;
+    --b-fg3: #9a9a9e;
+    --b-fg4: #7a7a7e;
+    --b-fg5: #6a6a6e;
+    --b-fg6: #5c5c60;
+    --b-fg7: #3f3f43;
+    --b-line1: #171719;
+    --b-line2: #1c1c1e;
+    --b-line3: #262629;
+  }
+}
+
+#boot {
   position: fixed;
   inset: 0;
   z-index: 200;
   overflow: hidden;
-  background-color: #08080a;
+  background-color: var(--b-bg);
   clip-path: inset(0 0 0 0);
   transition: clip-path 480ms cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -200,17 +242,17 @@ html:not(.booting) #boot {
 
 
 .boot-psym {
-  color: #c9c9cb;
+  color: var(--b-fg1);
   font-size: 15px;
   letter-spacing: 0.08em;
 }
 
 .boot-psym span {
-  color: #3f3f43;
+  color: var(--b-fg7);
 }
 
 .boot-pprice {
-  color: #b9b9bb;
+  color: var(--b-fg2);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -219,16 +261,16 @@ html:not(.booting) #boot {
   display: flex;
   gap: 14px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #171719;
-  color: #5c5c60;
+  border-bottom: 1px solid var(--b-line1);
+  color: var(--b-fg6);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   letter-spacing: 0.08em;
 }
 
 .boot-tab--on {
-  color: #c9c9cb;
-  box-shadow: inset 0 -1px 0 #6f6f72;
+  color: var(--b-fg1);
+  box-shadow: inset 0 -1px 0 var(--b-fg4);
 }
 
 .boot-pchart {
@@ -241,7 +283,7 @@ html:not(.booting) #boot {
 .boot-pindic {
   display: flex;
   gap: 12px;
-  color: #4a4a4e;
+  color: var(--b-fg6);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 9px;
   letter-spacing: 0.12em;
@@ -252,7 +294,7 @@ html:not(.booting) #boot {
   align-items: center;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid #171719;
+  border-top: 1px solid var(--b-line1);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
 }
@@ -263,7 +305,7 @@ html:not(.booting) #boot {
   align-items: center;
   justify-content: center;
   padding: 9px 0;
-  border: 1px solid #222225;
+  border: 1px solid var(--b-line3);
   border-radius: 3px;
 }
 
@@ -274,14 +316,14 @@ html:not(.booting) #boot {
 }
 
 .boot-pico--chart {
-  border-left: 1px solid #6f6f72;
-  border-bottom: 1px solid #6f6f72;
-  background-image: linear-gradient(to top right, transparent 46%, #6f6f72 46%, #6f6f72 54%, transparent 54%);
+  border-left: 1px solid var(--b-fg4);
+  border-bottom: 1px solid var(--b-fg4);
+  background-image: linear-gradient(to top right, transparent 46%, var(--b-fg4) 46%, var(--b-fg4) 54%, transparent 54%);
 }
 
 .boot-pico--list {
-  border-top: 1px solid #6f6f72;
-  border-bottom: 1px solid #6f6f72;
+  border-top: 1px solid var(--b-fg4);
+  border-bottom: 1px solid var(--b-fg4);
   position: relative;
 }
 
@@ -292,7 +334,7 @@ html:not(.booting) #boot {
   right: 0;
   top: 50%;
   height: 1px;
-  background-color: #6f6f72;
+  background-color: var(--b-fg4);
 }
 
 .boot-pmini {
@@ -330,7 +372,7 @@ html:not(.booting) #boot {
   flex: 0 0 auto;
   height: 1px;
   margin: 8px 0;
-  background-color: #171719;
+  background-color: var(--b-line1);
 }
 
 .boot-depth {
@@ -368,7 +410,7 @@ html:not(.booting) #boot {
 
 .boot-hb--u { background-color: #2b573a; }
 .boot-hb--d { background-color: #6d2f2c; }
-.boot-hb--n { background-color: #1b1b1d; }
+.boot-hb--n { background-color: var(--b-line2); }
 
 .boot-sub {
   display: grid;
@@ -395,12 +437,12 @@ html:not(.booting) #boot {
   display: block;
   width: 12px;
   height: 12px;
-  border: 1px solid #2c2c2f;
+  border: 1px solid var(--b-line3);
   border-radius: 2px;
 }
 
 .boot-pfoot {
-  color: #5f5f61;
+  color: var(--b-fg5);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   letter-spacing: 0.04em;
@@ -408,7 +450,7 @@ html:not(.booting) #boot {
 
 .boot-label {
   margin: 14px 0 6px;
-  color: #3a3a3e;
+  color: var(--b-fg7);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 8px;
   letter-spacing: 0.14em;
@@ -456,7 +498,7 @@ html:not(.booting) #boot {
 .boot-sparks path,
 .boot-psparks path {
   fill: none;
-  stroke: #6f6f72;
+  stroke: var(--b-fg4);
   stroke-width: 0.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -479,7 +521,7 @@ html:not(.booting) #boot {
 
 .boot-heat span:nth-child(1) { background-color: #3d8054; animation-delay: 0ms; }
 .boot-heat span:nth-child(2) { background-color: #2b573a; animation-delay: 90ms; }
-.boot-heat span:nth-child(3) { background-color: #262629; animation-delay: 180ms; }
+.boot-heat span:nth-child(3) { background-color: var(--b-line3); animation-delay: 180ms; }
 .boot-heat span:nth-child(4) { background-color: #6d2f2c; animation-delay: 270ms; }
 .boot-heat span:nth-child(5) { background-color: #a4443f; animation-delay: 360ms; }
 .boot-heat span:nth-child(6) { background-color: #4a2321; animation-delay: 450ms; }
@@ -487,14 +529,14 @@ html:not(.booting) #boot {
 .boot-heat span:nth-child(8) { background-color: #6d2f2c; animation-delay: 630ms; }
 
 .boot-grid line {
-  stroke: #1c1c1e;
+  stroke: var(--b-line2);
   stroke-width: 0.6;
   opacity: 0;
   animation: boot-fade 420ms ease-out 220ms both;
 }
 
 .boot-ticks line {
-  stroke: #2a2a2d;
+  stroke: var(--b-line2);
   stroke-width: 0.5;
   opacity: 0;
   animation: boot-fade 420ms ease-out 260ms both;
@@ -592,18 +634,18 @@ html:not(.booting) #boot {
 }
 
 .boot-ma--fast {
-  stroke: #b0b0b2;
+  stroke: var(--b-fg3);
   opacity: 0.75;
 }
 
 .boot-ma--slow {
-  stroke: #6a6a6c;
+  stroke: var(--b-fg5);
   opacity: 0.9;
 }
 
 .boot-line-path {
   fill: none;
-  stroke: #8d8d8f;
+  stroke: var(--b-fg3);
   stroke-width: 1.1;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -613,12 +655,12 @@ html:not(.booting) #boot {
 }
 
 .boot-line-path--rsi {
-  stroke: #7a7a7e;
+  stroke: var(--b-fg4);
   stroke-width: 0.9;
 }
 
 .boot-line-dot {
-  fill: #a8a8a8;
+  fill: var(--b-fg2);
   opacity: 0;
   animation: boot-dot 2400ms ease-out 200ms infinite;
 }
@@ -648,7 +690,7 @@ html:not(.booting) #boot {
   height: 11px;
   margin-left: 2px;
   vertical-align: -1px;
-  background-color: #6f6f72;
+  background-color: var(--b-fg4);
   animation: boot-blink 1000ms steps(1, end) infinite;
 }
 
@@ -661,7 +703,7 @@ html:not(.booting) #boot {
   width: var(--w, 100%);
   height: 5px;
   border-radius: 1px;
-  background-color: #262629;
+  background-color: var(--b-line3);
   vertical-align: middle;
   animation: boot-shimmer 1800ms ease-in-out infinite;
 }
@@ -696,7 +738,7 @@ html:not(.booting) #boot {
 .boot-rows span {
   display: block;
   height: 3px;
-  background-color: #262629;
+  background-color: var(--b-line3);
   opacity: 0;
   animation: boot-rowflow 2600ms ease-out infinite;
   animation-delay: calc(var(--i) * 120ms);
@@ -777,9 +819,9 @@ html:not(.booting) #boot {
     position: relative;
     margin: 0 -40px;
     padding: 12px 0;
-    border-bottom: 1px solid #171719;
+    border-bottom: 1px solid var(--b-line1);
     overflow: hidden;
-    color: #3a3a3e;
+    color: var(--b-fg7);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10px;
     letter-spacing: 0.14em;
@@ -814,12 +856,12 @@ html:not(.booting) #boot {
   }
 
   .boot-col--left {
-    border-right: 1px solid #171719;
+    border-right: 1px solid var(--b-line1);
     padding-right: 16px;
   }
 
   .boot-col--right {
-    border-left: 1px solid #171719;
+    border-left: 1px solid var(--b-line1);
     padding-left: 16px;
   }
 
@@ -835,7 +877,7 @@ html:not(.booting) #boot {
     display: flex;
     gap: 16px;
     margin-bottom: 8px;
-    color: #3a3a3e;
+    color: var(--b-fg7);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 8.5px;
     letter-spacing: 0.12em;
@@ -861,7 +903,7 @@ html:not(.booting) #boot {
     flex-direction: column;
     justify-content: space-between;
     padding: 4px 0;
-    color: #3f3f43;
+    color: var(--b-fg7);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 8.5px;
     font-variant-numeric: tabular-nums;
@@ -872,7 +914,7 @@ html:not(.booting) #boot {
     display: flex;
     justify-content: space-between;
     padding: 6px 36px 0 0;
-    color: #3f3f43;
+    color: var(--b-fg7);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 8.5px;
   }
@@ -913,14 +955,14 @@ html:not(.booting) #boot {
     display: grid;
     grid-template-columns: 1fr auto auto;
     gap: 6px;
-    color: #6a6a6e;
+    color: var(--b-fg5);
     opacity: 0;
     animation: boot-heat 2400ms ease-out infinite;
     animation-delay: calc(var(--i) * 140ms);
   }
 
   .boot-wsym {
-    color: #9a9a9e;
+    color: var(--b-fg3);
   }
 
   .boot-tape {
@@ -933,7 +975,7 @@ html:not(.booting) #boot {
   }
 
   .boot-clock {
-    color: #9a9a9e;
+    color: var(--b-fg3);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
@@ -949,15 +991,15 @@ html:not(.booting) #boot {
     display: flex;
     justify-content: space-between;
     padding-top: 18px;
-    border-top: 1px solid #171719;
-    color: #5f5f61;
+    border-top: 1px solid var(--b-line1);
+    color: var(--b-fg5);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 9.5px;
     letter-spacing: 0.06em;
   }
 
   .boot-session {
-    color: #4a4a4e;
+    color: var(--b-fg6);
   }
 }
 
