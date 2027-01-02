@@ -7,6 +7,8 @@ import config from "@/config";
 import "@/styles/global.css";
 import CustomHead from "@/custom/Head.astro";
 import CustomBodyEnd from "@/custom/BodyEnd.astro";
+import btcDays from "@/data/btc-daily.json";
+import { heroChartSvg } from "@/utils/heroChart";
 
 type Props = {
   title?: string;
@@ -868,6 +870,52 @@ const rssHref = getAssetPath("rss.xml");
       </div>
     </div>
 
+    <div id="bootx" aria-hidden="true" data-v="a">
+      <div class="bx-wrap">
+        <div class="bx-head">
+          <span class="boot-sk" style="--w:132px"></span>
+          <span class="bx-nav"><i class="boot-sk" style="--w:34px"></i><i class="boot-sk" style="--w:42px"></i><i class="boot-sk" style="--w:48px"></i></span>
+        </div>
+        <div class="bx-hero">
+          <div class="bx-chart" set:html={heroChartSvg(btcDays as any)} />
+          <div class="bx-lines">
+            <span class="boot-sk" style="--w:38%"></span>
+            <span class="boot-sk" style="--w:82%"></span>
+            <span class="boot-sk" style="--w:64%"></span>
+          </div>
+          <div class="bx-strip">
+            <span class="bx-item bx-i--bist"><span class="bx-k">BIST 100</span><i class="boot-sk" style="--w:52px"></i></span>
+            <span class="bx-item bx-i--gold"><span class="bx-k">Altın</span><i class="boot-sk" style="--w:44px"></i></span>
+            <span class="bx-item bx-i--spx"><span class="bx-k">S&amp;P 500</span><i class="boot-sk" style="--w:50px"></i></span>
+            <span class="bx-item bx-i--eth"><span class="bx-k">ETH</span><i class="boot-sk" style="--w:48px"></i></span>
+            <span class="bx-item bx-i--btc"><span class="bx-k">BTC</span><i class="boot-sk" style="--w:46px"></i><span class="bx-u">$</span></span>
+          </div>
+        </div>
+        <div class="bx-post">
+          <span class="boot-sk bx-h2" style="--w:128px"></span>
+          <span class="boot-sk" style="--w:58%"></span>
+          <span class="boot-sk" style="--w:36%"></span>
+        </div>
+      </div>
+      <div class="bx-foot"><span>kagangunduz.com</span><span>yükleniyor<span class="boot-dots"></span><span class="boot-cursor"></span></span></div>
+    </div>
+    <script is:inline>
+      (function () {
+        var q = new URLSearchParams(location.search).get("bootv");
+        var bx = document.getElementById("bootx");
+        if (!q) {
+          if (bx) bx.remove();
+          return;
+        }
+        var b = document.getElementById("boot");
+        if (b) b.remove();
+        if (bx) {
+          bx.id = "boot";
+          bx.setAttribute("data-v", q);
+        }
+      })();
+    </script>
+
     <script is:inline>
       (function () {
         if (window.__bootCtrl) return;
@@ -880,7 +928,7 @@ const rssHref = getAssetPath("rss.xml");
           if (!el.getAnimations) return [];
           try {
             return el.getAnimations({ subtree: true }).filter(function (a) {
-              return a.animationName === "boot-clip";
+              return a.animationName === "boot-clip" || a.animationName === "bx-clip";
             });
           } catch (e) {
             return [];
