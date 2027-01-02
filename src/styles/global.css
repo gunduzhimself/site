@@ -1501,7 +1501,7 @@ html:not(.booting) #boot {
   #boot[data-v="d"] .bx-chart,
   #boot[data-v="d2"] .bx-chart {
     animation: none;
-    opacity: 0.22;
+    opacity: 0.65;
   }
 
   .bx-chart .hero-chart-svg {
@@ -1565,14 +1565,28 @@ html:not(.booting) #boot {
 }
 
 @keyframes bx-fade {
-  from { opacity: 0.08; }
-  to { opacity: 0.22; }
+  from { opacity: 0; }
+  to { opacity: 0.65; }
 }
 
 #boot[data-v="d"] .bx-chart,
 #boot[data-v="d2"] .bx-chart {
-  opacity: 0.22;
-  animation: bx-clip 1450ms linear both, bx-fade 2200ms linear both;
+  opacity: 0.65;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 48%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 48%, transparent 100%);
+  animation: bx-clip 1450ms linear both, bx-fade 280ms ease-out both;
+}
+
+#boot[data-v="d"] .bx-chart rect.hc-vol,
+#boot[data-v="d2"] .bx-chart rect.hc-vol {
+  fill: var(--foreground);
+  fill-opacity: 0.18;
+}
+
+#boot[data-v="d"] .bx-chart .hc-ma,
+#boot[data-v="d2"] .bx-chart .hc-ma {
+  stroke: var(--foreground);
+  opacity: 0.55;
 }
 
 #boot[data-v="d"] .bx-chart,

@@ -137,7 +137,7 @@ const isHome = homePath === "";
     class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
   >
     {isHome && (
-    <div id="bootx" aria-hidden="true" data-v="a">
+    <div id="boot" aria-hidden="true" data-v="d">
       <div class="bx-wrap">
         <div class="bx-head">
           <span class="boot-sk" style="--w:132px"></span>
@@ -168,7 +168,7 @@ const isHome = homePath === "";
     </div>
     <script is:inline>
       (function () {
-        var bx = document.getElementById("bootx");
+        var bx = document.getElementById("boot");
         if (!bx) return;
         var q = new URLSearchParams(location.search).get("bootv");
         if (q !== "d" && q !== "d2") return;
@@ -226,10 +226,9 @@ const isHome = homePath === "";
 
     <script is:inline>
       (function () {
-        var q = new URLSearchParams(location.search).get("bootv") || "d";
-        var bx = document.getElementById("bootx");
-        if (!bx) return;
-        bx.id = "boot";
+        var q = new URLSearchParams(location.search).get("bootv");
+        var bx = document.getElementById("boot");
+        if (!bx || !q) return;
         bx.setAttribute("data-v", q);
       })();
     </script>
@@ -247,7 +246,7 @@ const isHome = homePath === "";
           if (!el.getAnimations) return [];
           try {
             return el.getAnimations({ subtree: true }).filter(function (a) {
-              return a.animationName === "boot-clip" || a.animationName === "bx-clip" || a.animationName === "bx-fade";
+              return a.animationName === "boot-clip" || a.animationName === "bx-clip";
             });
           } catch (e) {
             return [];
