@@ -288,14 +288,26 @@ const rssHref = getAssetPath("rss.xml");
           });
         }
         function wipeOut(el, reduce) {
+          if (!el || el.__bootOut) return;
+          el.__bootOut = true;
+          var done = false;
+          function finish() {
+            if (done) return;
+            done = true;
+            el.removeEventListener("transitionend", onEnd);
+            if (el.isConnected) el.remove();
+            root.classList.remove("booting");
+          }
+          function onEnd(e) {
+            if (e.target === el && e.propertyName === "opacity") finish();
+          }
+          if (reduce) {
+            finish();
+            return;
+          }
+          el.addEventListener("transitionend", onEnd);
           el.classList.add("boot-out");
-          window.setTimeout(
-            function () {
-              root.classList.remove("booting");
-              el.remove();
-            },
-            reduce ? 120 : 460
-          );
+          window.setTimeout(finish, 320);
         }
 
         // First load: hold until the page has really loaded, min 2s, max 3s.

@@ -151,8 +151,18 @@
 }
 
 /* First-load curtain: a trading-terminal boot screen. */
+html {
+  background-color: var(--background);
+}
+
 html.booting {
   overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Nothing from the page paints under the boot until it has finished fading. */
+html.booting body > :not(#boot) {
+  visibility: hidden;
 }
 
 html:not(.booting) #boot {
@@ -207,12 +217,13 @@ html:not(.booting) #boot {
   z-index: 200;
   overflow: hidden;
   background-color: var(--b-bg);
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 480ms cubic-bezier(0.65, 0, 0.35, 1);
+  opacity: 1;
+  transition: opacity 200ms linear;
 }
 
 #boot.boot-out {
-  clip-path: inset(0 0 0 100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .boot-desktop {
@@ -1571,9 +1582,7 @@ html:not(.booting) #boot {
 
 @keyframes bx-pulse {
   0% { opacity: 0; }
-  12% { opacity: 0.65; }
-  68% { opacity: 0.65; }
-  100% { opacity: 0; }
+  100% { opacity: 0.65; }
 }
 
 @keyframes bx-clip-v {
@@ -1594,7 +1603,7 @@ html:not(.booting) #boot {
   opacity: 0.65;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 72%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 72%, transparent 100%);
-  animation: bx-clip 1800ms linear both, bx-pulse 2200ms ease-in-out infinite;
+  animation: bx-clip 1800ms linear both, bx-pulse 420ms ease-out both;
 }
 
 #boot[data-v="d"] .bx-chart rect.hc-vol,
