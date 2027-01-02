@@ -1498,6 +1498,12 @@ html:not(.booting) #boot {
     clip-path: none;
   }
 
+  #boot[data-v="d"] .bx-chart,
+  #boot[data-v="d2"] .bx-chart {
+    animation: none;
+    opacity: 0.22;
+  }
+
   .bx-chart .hero-chart-svg {
     animation: none;
   }
@@ -1558,11 +1564,15 @@ html:not(.booting) #boot {
   order: 3;
 }
 
+@keyframes bx-fade {
+  from { opacity: 0.08; }
+  to { opacity: 0.22; }
+}
+
 #boot[data-v="d"] .bx-chart,
 #boot[data-v="d2"] .bx-chart {
-  opacity: 1;
-  -webkit-mask-image: none;
-  mask-image: none;
+  opacity: 0.22;
+  animation: bx-clip 1450ms linear both, bx-fade 2200ms linear both;
 }
 
 #boot[data-v="d"] .bx-chart,

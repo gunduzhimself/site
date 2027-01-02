@@ -28,6 +28,8 @@ const {
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
 const rssHref = getAssetPath("rss.xml");
+const homePath = Astro.url.pathname.replace(/\/+$/, "").replace(/\/index\.html$/, "");
+const isHome = homePath === "";
 ---
 
 <!doctype html>
@@ -119,11 +121,13 @@ const rssHref = getAssetPath("rss.xml");
       })();
     </script>
 
+    {isHome && (
     <script is:inline>
       (function () {
         document.documentElement.classList.add("booting");
       })();
     </script>
+    )}
 
     <ClientRouter />
 
@@ -132,6 +136,7 @@ const rssHref = getAssetPath("rss.xml");
   <body
     class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
   >
+    {isHome && (
     <div id="bootx" aria-hidden="true" data-v="a">
       <div class="bx-wrap">
         <div class="bx-head">
@@ -228,6 +233,7 @@ const rssHref = getAssetPath("rss.xml");
         bx.setAttribute("data-v", q);
       })();
     </script>
+    )}
 
     <script is:inline>
       (function () {
@@ -241,7 +247,7 @@ const rssHref = getAssetPath("rss.xml");
           if (!el.getAnimations) return [];
           try {
             return el.getAnimations({ subtree: true }).filter(function (a) {
-              return a.animationName === "boot-clip" || a.animationName === "bx-clip";
+              return a.animationName === "boot-clip" || a.animationName === "bx-clip" || a.animationName === "bx-fade";
             });
           } catch (e) {
             return [];
@@ -399,7 +405,10 @@ const rssHref = getAssetPath("rss.xml");
           }, wait);
         }
 
-        document.addEventListener("astro:before-preparation", function () {
+        document.addEventListener("astro:before-preparation", function (ev) {
+          var to = ev.detail && ev.detail.to;
+          var p = to && to.pathname ? to.pathname.replace(/\/+$/, "").replace(/\/index\.html$/, "") : "";
+          if (to && p !== "") return;
           startNav();
         });
         document.addEventListener("astro:page-load", function () {
@@ -407,7 +416,23 @@ const rssHref = getAssetPath("rss.xml");
         });
         function bootInitial() {
           var el = document.getElementById("boot");
-          if (el && !el.dataset.bootStarted) startFirst(el);
+          if (!el) {
+            root.classList.remove("booting");
+            return;
+          }
+          if (!el.dataset.bootStarted) {
+            try {
+              startFirst(el);
+            } catch (e) {
+              el.remove();
+              root.classList.remove("booting");
+            }
+          }
+          window.setTimeout(function () {
+            var b = document.getElementById("boot");
+            if (b) b.remove();
+            root.classList.remove("booting");
+          }, 4200);
         }
         if (document.readyState === "loading") {
           document.addEventListener("DOMContentLoaded", bootInitial);
