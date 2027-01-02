@@ -2,7 +2,7 @@ import { writeFileSync, readFileSync, existsSync, renameSync } from "node:fs";
 
 const OUT = new URL("../src/data/btc-daily.json", import.meta.url);
 const URL_OHLC =
-  "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440";
+  "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1";
 
 async function main() {
   const res = await fetch(URL_OHLC, { headers: { accept: "application/json" } });
@@ -12,10 +12,10 @@ async function main() {
     throw new Error("kraken error: " + JSON.stringify(data.error));
   }
   const rows = Object.values(data.result).find(Array.isArray);
-  if (!rows || rows.length < 30) throw new Error("no rows");
+  if (!rows || rows.length < 60) throw new Error("no rows");
   // rows: [time, open, high, low, close, vwap, volume, count]
-  const days = rows.slice(-61, -1).map(r => ({
-    t: new Date(Number(r[0]) * 1000).toISOString().slice(0, 10),
+  const days = rows.slice(-121, -1).map(r => ({
+    t: new Date(Number(r[0]) * 1000).toISOString(),
     o: Number(r[1]),
     h: Number(r[2]),
     l: Number(r[3]),
@@ -29,7 +29,7 @@ async function main() {
   const tmp = OUT.pathname + ".tmp";
   writeFileSync(tmp, json + "\n");
   renameSync(tmp, OUT.pathname);
-  console.log("wrote", days.length, "days");
+  console.log("wrote", days.length, "candles");
 }
 
 main().catch(err => {

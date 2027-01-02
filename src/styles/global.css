@@ -1059,6 +1059,7 @@ html:not(.booting) #boot {
   z-index: 0;
   width: 74%;
   height: 100%;
+  overflow: hidden;
   pointer-events: none;
   color: var(--foreground);
   opacity: 0.2;
@@ -1078,8 +1079,24 @@ html:not(.booting) #boot {
 
 .hero-chart-svg {
   display: block;
-  width: 100%;
+  width: 200%;
   height: 100%;
+  animation: hero-chart-scroll 600s linear infinite;
+}
+
+@keyframes hero-chart-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-chart-svg {
+    animation: none;
+  }
 }
 
 .hero-chart-svg line {
@@ -1093,12 +1110,20 @@ html:not(.booting) #boot {
 }
 
 .hero-chart-svg .hc-up {
-  fill: none;
+  stroke: #3d8054;
 }
 
 .hero-chart-svg .hc-dn {
-  fill: currentColor;
-  fill-opacity: 0.6;
+  stroke: #6d2f2c;
+}
+
+.hero-chart-svg rect.hc-up {
+  fill: #3d8054;
+  fill-opacity: 0.55;
+}
+
+.hero-chart-svg rect.hc-dn {
+  fill: #a4443f;
 }
 
 .hero-chart-svg .hc-ma {
