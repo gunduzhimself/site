@@ -1224,14 +1224,26 @@ html:not(.booting) #boot {
 @media (max-width: 767px) {
   .hero-meta {
     position: static;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: max-content max-content 1fr;
+    align-items: baseline;
     margin-top: 0.55rem;
-    row-gap: 0.35rem;
+    column-gap: 1.1rem;
+    row-gap: 0.3rem;
   }
 
+  .hero-strip__item[data-k="bist"] { grid-column: 1; grid-row: 1; }
+  .hero-strip__item[data-k="gold"] { grid-column: 2; grid-row: 1; }
+  .hero-strip__item[data-k="spx"] { grid-column: 1; grid-row: 2; }
+  .hero-strip__item[data-k="eth"] { grid-column: 2; grid-row: 2; }
+
   .hero-ticker {
-    font-size: 0.66rem;
-    margin-left: auto;
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    align-self: baseline;
+    font-size: 0.7rem;
+    margin-left: 0;
   }
 }
 
@@ -1304,10 +1316,6 @@ html:not(.booting) #boot {
 
 @media (max-width: 767px) {
   .hero-strip {
-    gap: 0.5rem;
-    font-size: 0.62rem;
-    flex-wrap: wrap;
-    white-space: normal;
-    flex: 1 1 100%;
+    display: contents;
   }
 }

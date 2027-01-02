@@ -114,7 +114,7 @@ const lastUp = Number(lastBar.c) >= Number(lastBar.o);
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: JSON.stringify({
-              symbols: { tickers: ["BIST:XU100", "OANDA:XAUUSD", "SP:SPX", "BINANCE:ETHUSDT"], query: { types: [] } },
+              symbols: { tickers: ["BIST:XU100", "BINANCE:XAUTUSDT", "SP:SPX", "BINANCE:ETHUSDT"], query: { types: [] } },
               columns: ["close", "change", "update_mode"]
             }),
             cache: "no-store"
@@ -124,7 +124,7 @@ const lastUp = Number(lastBar.c) >= Number(lastBar.o);
               if (!d || !d.data) return;
               for (var i = 0; i < d.data.length; i++) {
                 var row = d.data[i], sym = row.s, v = row.d;
-                var k = sym === "BIST:XU100" ? "bist" : sym === "OANDA:XAUUSD" ? "gold" : sym === "SP:SPX" ? "spx" : sym === "BINANCE:ETHUSDT" ? "eth" : null;
+                var k = sym === "BIST:XU100" ? "bist" : sym === "BINANCE:XAUTUSDT" ? "gold" : sym === "SP:SPX" ? "spx" : sym === "BINANCE:ETHUSDT" ? "eth" : null;
                 if (!k) continue;
                 var live = v[2] === "streaming" && !(k === "bist" || k === "spx" ? false : false);
                 if (k === "bist" || k === "spx") live = false;
@@ -390,7 +390,7 @@ const lastUp = Number(lastBar.c) >= Number(lastBar.o);
           if (stopped || document.hidden || offscreen || ws || !("WebSocket" in window)) return;
           var sock;
           try {
-            sock = new WebSocket(wsKind === "binance" ? "wss://stream.binance.com:9443/stream?streams=btcusdt@trade/ethusdt@trade" : wsKind === "coinbase" ? "wss://ws-feed.exchange.coinbase.com" : "wss://ws.kraken.com/v2");
+            sock = new WebSocket(wsKind === "binance" ? "wss://stream.binance.com:9443/stream?streams=btcusdt@trade/ethusdt@trade/xautusdt@trade" : wsKind === "coinbase" ? "wss://ws-feed.exchange.coinbase.com" : "wss://ws.kraken.com/v2");
           } catch (e) { wsFailed(); return; }
           ws = sock;
           window.__heroChartWs = sock;
@@ -405,7 +405,7 @@ const lastUp = Number(lastBar.c) >= Number(lastBar.o);
             }, 8000);
             try {
               if (wsKind === "coinbase") sock.send(JSON.stringify({ type: "subscribe", product_ids: ["BTC-USD"], channels: ["ticker"] }));
-              else if (wsKind === "kraken") sock.send(JSON.stringify({ method: "subscribe", params: { channel: "ticker", symbol: ["BTC/USD"] } }));
+              else if (wsKind === "kraken") sock.send(JSON.stringify({ method: "subscribe", params: { channel: "ticker", symbol: ["BTC/USD", "XAUT/USD"] } }));
             } catch (e) {}
           };
           sock.onmessage = function (ev) {
@@ -418,6 +418,16 @@ const lastUp = Number(lastBar.c) >= Number(lastBar.o);
               if (!bd || !bd.p) return;
               if (wsWatch) { window.clearTimeout(wsWatch); wsWatch = null; }
               var bp = Number(bd.p), bt = Number(bd.T);
+              if (msg.stream === "xautusdt@trade") {
+                var ge = document.querySelector('.hero-strip__item[data-k="gold"] .hero-strip__val');
+                if (ge) {
+                  ge.textContent = fmt2 ? fmt2.format(bp) : bp.toFixed(2);
+                  var gp = stripPrev.gold;
+                  if (gp !== undefined && bp !== gp) ge.className = "hero-strip__val " + (bp > gp ? "hc-up" : "hc-dn");
+                  stripPrev.gold = bp;
+                }
+                return;
+              }
               if (msg.stream === "ethusdt@trade") {
                 var ee = document.querySelector('.hero-strip__item[data-k="eth"] .hero-strip__val');
                 if (ee) {
@@ -442,7 +452,19 @@ const lastUp = Number(lastBar.c) >= Number(lastBar.o);
             if (wsWatch) { window.clearTimeout(wsWatch); wsWatch = null; }
             for (var i = 0; i < msg.data.length; i++) {
               var p = Number(msg.data[i].last), t = Date.parse(msg.data[i].timestamp);
-              if (p > 0) { tick(p, isFinite(t) ? t : 0); window.__heroChartTick = (window.__heroChartTick || 0) + 1; }
+              if (!(p > 0)) continue;
+              if (msg.data[i].symbol === "XAUT/USD") {
+                var ke = document.querySelector('.hero-strip__item[data-k="gold"] .hero-strip__val');
+                if (ke) {
+                  ke.textContent = fmt2 ? fmt2.format(p) : p.toFixed(2);
+                  var kp = stripPrev.gold;
+                  if (kp !== undefined && p !== kp) ke.className = "hero-strip__val " + (p > kp ? "hc-up" : "hc-dn");
+                  stripPrev.gold = p;
+                }
+                window.__heroChartTick = (window.__heroChartTick || 0) + 1;
+                continue;
+              }
+              tick(p, isFinite(t) ? t : 0); window.__heroChartTick = (window.__heroChartTick || 0) + 1;
             }
           };
           sock.onerror = function () { if (ws === sock) { try { sock.close(); } catch (e) {} } };
